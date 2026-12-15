@@ -8,13 +8,14 @@ database, plus the same matching functions the rest of the site uses.
 from __future__ import annotations
 
 import re
+import threading
 import time
 
 from flask import current_app
 
 from . import matching, nlp
 
-_INDEX = {"t": 0.0, "data": None}
+_INDEX = {"t": 0.0, "data": None, "building": False}
 _TTL = 600
 
 
@@ -46,9 +47,28 @@ def _has(text, words):
 
 
 def build_index(db):
-    """Static catalog index, cached per process for ten minutes."""
+    """Static catalog index, cached per process.
+
+    A stale index is served at once and refreshed in a background thread, so no
+    student ever waits for the rebuild."""
     if _INDEX["data"] is not None and time.time() - _INDEX["t"] < _TTL:
         return _INDEX["data"]
+    if _INDEX["data"] is not None and not _INDEX["building"]:
+        _INDEX["building"] = True
+        threading.Thread(target=_rebuild_worker, args=(db,), daemon=True).start()
+        return _INDEX["data"]
+    _build_now(db)
+    return _INDEX["data"]
+
+
+def _rebuild_worker(db):
+    try:
+        _build_now(db)
+    finally:
+        _INDEX["building"] = False
+
+
+def _build_now(db):
 
     from .skills_data import SKILLS
 
@@ -122,28 +142,37 @@ def _skill_from_text(text, idx):
 
 
 def _tokens(text):
-    return [w for w in text.split() if len(w) > 1 and w not in _STOP]
+    out = []
+    for w in text.split():
+        if len(w) <= 1 or w in _STOP:
+            continue
+        if w.startswith("ال") and len(w) > 3:
+            w = w[2:]
+        if w and w not in _STOP:
+            out.append(w)
+    return out
 
 
 def _track_from_text(text, idx):
-    """Full title inside the question, or enough word overlap to be sure."""
-    best = None
+    """A track named in the question, by full title or by distinctive word overlap."""
     qwords = set(_tokens(text))
+    best = None
     for t in idx["tracks"]:
         names = [_norm(t["title"]), _norm(t["title_ar"])]
         for n in names:
-            if n and n in text and (best is None or len(n) > best[0]):
-                best = (n, t, 100)
-        twords = set(_tokens(names[0] + " " + names[1]))
-        if twords:
-            overlap = len(qwords & twords)
-            if overlap >= 2 or (overlap == 1 and len(qwords) <= 2):
-                score = overlap * 10 / max(1, len(twords)) + overlap
-                if best is None or score > best[2]:
-                    best = ("", t, score)
-    if best and best[2] >= 2:
-        return best[1]
-    return None
+            if n and len(n) > 3 and n in text and (best is None or len(n) > best[0]):
+                best = (len(n) + 100, t)
+        twords = set(_tokens(names[0] + " " + (names[1] or "")))
+        if not twords:
+            continue
+        overlap = qwords & twords
+        if not overlap:
+            continue
+        if len(overlap) >= 2 or any(len(w) >= 4 for w in overlap):
+            score = 10.0 * len(overlap) / len(twords) + 2 * len(overlap)
+            if best is None or score > best[0]:
+                best = (score, t)
+    return best[1] if best else None
 
 
 def _categories_in(text):
@@ -177,6 +206,59 @@ def _course_cards(idx, skill_name, limit=3):
     return cards[:limit]
 
 
+# --- intent detection -------------------------------------------------------
+# Longest matching phrase wins, and the specialised intents get a small bonus so
+# that "مين عمل الموقع" is about-the-site, not how-to-use-the-site.
+INTENTS = [
+    ("admin", ["ادمن", "أدمن", "admin", "لوحه التحكم", "لوحة التحكم", "لوحه تحكم", "لوحة تحكم"]),
+    ("about", ["مين عمل", "مين بني", "مين اللي عمل", "مين اللي بني", "مين طور", "مين صمم",
+               "انت مين", "مين انت", "who made", "who built", "about the site"]),
+    ("target_job", ["الوظيفه المستهدفه", "الوظيفة المستهدفة", "وظيفه مستهدفه", "وظيفة مستهدفة",
+                    "تارجت", "target", "اغير الوظيفه", "أغير الوظيفة", "غير الوظيفه", "اغير التارجت"]),
+    ("match_low", ["نسبه التطابق", "نسبة التطابق", "الماتش", "match", "نسبه قليله", "تطابق واطي",
+                   "التطابق واطي", "match low"]),
+    ("roadmap", ["خريطه التعلم", "خريطة التعلم", "خريطه تعلم", "roadmap", "خطه التعلم", "خطة التعلم",
+                 "الخريطه", "الخريطة", "مراحل"]),
+    ("faculty", ["مواد كليتي", "مواد الكليه", "مواد الكلية", "موادي", "المواد", "اضيف ماده", "أضيف مادة",
+                 "اضيف مواد", "أضيف مواد", "ازاي اضيف", "إزاي أضيف", "اضيف كورس", "أضيف كورس",
+                 "القسم بتاعي", "السنه بتاعتي"]),
+    ("help", ["ازاي استخدم", "ازاى استخدم", "استخدم الموقع", "الموقع ده بيعمل", "الموقع بيعمل",
+              "اشرحلي الموقع", "فايده مسارك", "فايدة مسارك", "فايده الموقع", "help", "بيعمل ايه"]),
+    ("explore", ["التخصصات كام", "كام تخصص", "عدد التخصصات", "كل التخصصات", "المسارات كام",
+                "الفرق بين التخصصات", "الفرق بين المسارات", "التخصصات ايه"]),
+    ("pricing", ["بفلوس", "ببلاش", "مجاني ولا", "هل الموقع مجاني", "الموقع مجانا", "اشتراك", "سعر", "price", "paid"]),
+    ("start", ["ابدا", "ابدأ", "منين ابدا", "اول خطوه", "أول خطوة", "اولي جامعه", "أولى جامعة",
+               "مبتدئ", "محتار", "تايه", "معرفش ابدا", "start", "اعمل ايه", "ابدا بال", "ابدأ بال"]),
+    ("gap", ["فجوه", "فجوة", "ناقص", "ناقصه", "ناقصني", "ناقصاني", "gap"]),
+    ("best_track", ["انسب", "أنسب", "يناسبني", "انسبلي", "اختار", "أختار", "افضل تراك", "أفضل تراك",
+                    "تراك ليا", "مجالي", "في مجال", "متاح ليا", "ترشحلي"]),
+    ("course", ["كورس", "كورسات", "اتعلم", "أتعلم", "مصدر", "مصادر", "فيديو", "بلايليست", "course", "learn"]),
+    ("jobs", ["وظيفه", "وظيفة", "وظائف", "وظايف", "شغل", "فرصه", "فرصة", "توظيف", "job", "شغلانه",
+              "ريمود", "ريموت", "remote", "من البيت"]),
+    ("greeting", ["مرحبا", "اهلا", "أهلا", "السلام عليكم", "هاي", "hello", "hi"]),
+]
+_BONUS = {"admin": 3, "about": 3, "target_job": 3, "match_low": 3, "roadmap": 3, "faculty": 2,
+          "gap": 2, "pricing": 3, "best_track": 2}
+
+
+def _detect(q):
+    best = None
+    for name, words in INTENTS:
+        hit = 0
+        for w in words:
+            nw = _norm(w)
+            if nw and nw in q:
+                hit = max(hit, len(nw))
+        if hit:
+            score = hit + _BONUS.get(name, 0)
+            if best is None or score > best[1]:
+                best = (name, score)
+    return best[0] if best else None
+
+
+DEFAULT_CHIPS = ["أبدأ منين؟", "إيه أنسب تراك ليا؟", "فين كورس مجاني؟", "إيه الفجوة عندي؟"]
+
+
 def answer(db, text, user_id=None):
     """Return {reply, chips, cards, intent} for one question."""
     idx = build_index(db)
@@ -184,9 +266,39 @@ def answer(db, text, user_id=None):
     skill = _skill_from_text(q, idx)
     track = _track_from_text(q, idx)
     cats = _categories_in(q)
+    intent = _detect(q)
 
-    # --- how the site works ---------------------------------------------
-    if _has(q, ["ازاي استخدم", "ازاى استخدم", "استخدم الموقع", "الموقع ده بيعمل", "اشرحلي الموقع", "help"]):
+    # --- about / admin ---------------------------------------------------
+    if intent == "about":
+        return {
+            "intent": "about",
+            "reply": "أنا المرشد، المساعد جوه مسارك.\nمسارك منصة بتربط مواد كليتك بمهارات السوق: "
+                     "بتستخرج مهاراتك من المواد اللي تضيفها، وترشّح لك التخصصات الأنسب ليك، "
+                     "والكورسات المجانية اللي توصلك للسوق، ووظائف اليوم المتاحة.",
+            "chips": ["الموقع ده بيعمل إيه؟", "أبدأ منين؟", "فين كورس مجاني؟"],
+            "cards": [],
+        }
+    if intent == "admin":
+        return {
+            "intent": "admin",
+            "reply": "صفحة الأدمن دي لصاحب الموقع بس ومش بتفتح للطلبة.\n"
+                     "لو محتاج تعدّل حاجة في حسابك — وظيفتك المستهدفة أو موادك — اعمله من «ملفي» و«مهاراتي».",
+            "chips": ["إزاي أغير الوظيفة المستهدفة؟", "إزاي أضيف موادّي؟"],
+            "cards": [],
+        }
+
+    # --- is it free --------------------------------------------------------
+    if intent == "pricing":
+        return {
+            "intent": "pricing",
+            "reply": "مسارك مجاني للطلبة: مفيش اشتراك ولا رسوم ولا كورسات مدفوعة إجبارية.\n"
+                     "كل الكورسات اللي بنرشّحها في خريطة التعلّم مجانية وبلينكات جاهزة، والوظائف بتتحدّث يوميًا.",
+            "chips": ["فين كورس مجاني؟", "الموقع ده بيعمل إيه؟"],
+            "cards": [{"title": "الكورسات المجانية", "sub": "مجاني بالكامل", "url": "#/courses", "tag": "تصفح"}],
+        }
+
+    # --- how the site works ----------------------------------------------
+    if intent == "help":
         return {
             "intent": "help",
             "reply": "مسارك بيمشي في ٤ خطوات:\n١. تدخل موادك (أو تختار مواد كليتك) فبنطلع منها مهاراتك.\n"
@@ -196,9 +308,40 @@ def answer(db, text, user_id=None):
             "cards": [],
         }
 
+    # --- changing the target job ------------------------------------------
+    if intent == "target_job":
+        return {
+            "intent": "target_job",
+            "reply": "الوظيفة المستهدفة بتتغير من «ملفي» → «الوظيفة المستهدفة»: اختار التخصص اللي بتستهدفه واحفظ.\n"
+                     "بعد كده نسبة التطابق والفجوة ووظائف اليوم كلهم بيتحسبوا على التخصص الجديد.",
+            "chips": ["إيه الفجوة عندي؟", "ليه نسبة التطابق واطية؟"],
+            "cards": [{"title": "ملفي", "sub": "الوظيفة المستهدفة", "url": "#/me", "tag": "افتح"}],
+        }
+
+    # --- why is my match low ----------------------------------------------
+    if intent == "match_low":
+        return {
+            "intent": "match_low",
+            "reply": "نسبة التطابق = عدد مهارات التخصص اللي عندك ÷ كل مهاراته. مهاراتك بتيجي من مواد كليتك "
+                     "ومن المهارات اللي بتضيفها بنفسك.\nلو النسبة واطية يبقى ناقصك مهارات: افتح التخصص وشوف «الفجوة»، "
+                     "ابدأ بأهم مهارة ناقصة وخد كورسها المجاني. كل مادة تضيفها النسبة تطلع.",
+            "chips": ["إيه الفجوة عندي؟", "إزاي أضيف موادّي؟", "إيه أنسب تراك ليا؟"],
+            "cards": [{"title": "إيه الفجوة عندي؟", "sub": "المهارات الناقصة بالتفصيل", "url": "#/explore", "tag": "شوف"}],
+        }
+
+    # --- the roadmap --------------------------------------------------------
+    if intent == "roadmap":
+        return {
+            "intent": "roadmap",
+            "reply": "كل تخصص له خريطة تعلّم على ٣ مراحل: أساسيات، ثم متوسط، ثم متقدم. كل مهارة في الخريطة معاها "
+                     "كورس مجاني بلينك جاهز، والترتيب مبني على أهمية المهارة في سوق العمل.\n"
+                     "افتح «التخصصات» → اختار تخصصك → «خريطة التعلم».",
+            "chips": ["إيه الفجوة عندي؟", "فين كورس مجاني؟"],
+            "cards": [{"title": "التخصصات", "sub": "اختار تخصصك وافتح الخريطة", "url": "#/explore", "tag": "افتح"}],
+        }
+
     # --- how to add my faculty courses ----------------------------------
-    if _has(q, ["مواد كليتي", "مواد الكليه", "مواد الكلية", "اضيف مواد", "أضيف مواد", "ازاي اضيف", "إزاي أضيف",
-                "اضيف كورس", "أضيف كورس", "موادي"]):
+    if intent == "faculty":
         return {
             "intent": "faculty",
             "reply": "من هنا: افتح تاب «مهاراتي» → أول اختيار «مواد كليتي».\n"
@@ -209,7 +352,7 @@ def answer(db, text, user_id=None):
         }
 
     # --- where do I start -----------------------------------------------
-    if _has(q, ["ابدأ", "ابدا", "منين", "ابتداء", "محتار", "اول خطوه", "أول خطوة", "start"]):
+    if intent == "start":
         return {
             "intent": "start",
             "reply": "لو محتار، ابدأ بالخطوات دي بالترتيب:\n"
@@ -224,8 +367,19 @@ def answer(db, text, user_id=None):
             ],
         }
 
+    # --- the catalog itself ------------------------------------------------
+    if intent == "explore":
+        return {
+            "intent": "explore",
+            "reply": f"عندنا {len(idx['tracks'])} تخصص في مجالات مختلفة: أمن سيبراني، بيانات، تطوير، شبكات، "
+                     "ذكاء اصطناعي، محاسبة ومالية، أعمال وتسويق، تصميم، وسحابة.\n"
+                     "افتح «التخصصات» وتشوفهم مرتبين بالأنسب لمهاراتك.",
+            "chips": ["إيه أنسب تراك ليا؟", "إيه الفجوة عندي؟"],
+            "cards": _cards_for_tracks(idx["tracks"][:3], prefix="#/track/"),
+        }
+
     # --- gap ---------------------------------------------------------------
-    if _has(q, ["فجوه", "فجوة", "ناقص", "ناقصه", "ناقصني", "gap"]):
+    if intent == "gap":
         if not user_id:
             return {"intent": "gap", "reply": "الفجوة بتتحسب على مهاراتك إنت، فمحتاج تسجّل دخول الأول "
                     "وتضيف موادك أو مهاراتك، وبعدها أقولك بالظبط ناقصك إيه لكل تخصص.",
@@ -258,7 +412,7 @@ def answer(db, text, user_id=None):
                            "url": f"#/track/{target['id']}", "tag": f"ناقصك {len(missing)}"}]}
 
     # --- which track fits me ----------------------------------------------
-    if _has(q, ["انسب", "أنسب", "يناسبني", "انسبلي", "اختار", "افضل تراك", "أفضل تراك", "تراك ليا", "مجالي"]):
+    if intent == "best_track":
         if user_id:
             ranked = matching.rank_jobs(db, user_id)
             if ranked:
@@ -285,7 +439,7 @@ def answer(db, text, user_id=None):
                 "cards": []}
 
     # --- courses / where to learn ------------------------------------------
-    if _has(q, ["كورس", "كورسات", "اتعلم", "أتعلم", "مصدر", "مصادر", "فيديو", "بلايليست", "course", "learn"]):
+    if intent == "course":
         if skill:
             cards = _course_cards(idx, skill)
             if cards:
@@ -306,7 +460,7 @@ def answer(db, text, user_id=None):
                 "cards": [{"title": "كل الكورسات", "sub": "مجاني ومدفوع، مفصولين", "url": "#/courses", "tag": "تصفح"}]}
 
     # --- jobs ---------------------------------------------------------------
-    if _has(q, ["وظيفه", "وظيفة", "وظائف", "شغل", "فرصه", "فرصة", "توظيف", "job", "شغلانة"]):
+    if intent == "jobs":
         rows = []
         try:
             rows = [dict(r) for r in db.execute(
@@ -321,7 +475,7 @@ def answer(db, text, user_id=None):
                     "cards": [{"title": r["title"], "sub": (r.get("company") or "") + " • " + (r.get("location") or ""),
                                "url": "#/jobs", "tag": "وظيفة"} for r in rows[:3]]}
         return {"intent": "jobs", "reply": "الوظائف بتتحدّث كل يوم من مصادر مختلفة، افتح «وظائف اليوم» وتشوف اللي نزل.",
-                "chips": ["إيه أنسب تراك ليا؟"], "cards": [{"title": "وظائف اليوم", "sub": "محدّثة يوميًا",
+                "chips": ["إيه أنسب تراك ليا؟"], "cards": [{"title": "وظائف اليوم", "sub": "محدّث يوميًا",
                                                           "url": "#/jobs", "tag": "افتح"}]}
 
     # --- one track in detail --------------------------------------------------
@@ -341,6 +495,12 @@ def answer(db, text, user_id=None):
                 "chips": [f"كورس {skill}", "إيه أنسب تراك ليا؟"],
                 "cards": cards or [{"title": skill, "sub": "شوفها في التخصصات", "url": "#/explore", "tag": "مهارة"}]}
 
+    if intent == "greeting":
+        return {"intent": "greeting",
+                "reply": "أهلاً بيك 👋 أنا المرشد. اسألني عن أي حاجة في مسارك: تبدأ منين، إيه أنسب تخصص ليك، "
+                         "فين كورس مجاني، أو إيه الناقصك لوظيفة معينة.",
+                "chips": DEFAULT_CHIPS, "cards": []}
+
     # --- fallback: search everything ---------------------------------------------
     words = [w for w in q.split() if len(w) > 2][:4]
     hits = []
@@ -357,5 +517,5 @@ def answer(db, text, user_id=None):
     return {"intent": "unknown",
             "reply": "أنا المرشد بتاع مسارك. أقدر أساعدك في: تبدأ منين، أنسب تراك ليك، كورس مجاني لمهارة معينة، "
                      "الفجوة في مهاراتك، والوظائف المتاحة. اسألني بأي صيغة.",
-            "chips": ["أبدأ منين؟", "إيه أنسب تراك ليا؟", "فين كورس مجاني؟", "إيه الفجوة عندي؟"],
+            "chips": DEFAULT_CHIPS,
             "cards": []}
