@@ -403,7 +403,10 @@ def _table_columns(db, table):
 
 def init_db(app):
     with app.app_context():
+        app.logger.warning("init_db: connecting")
         db = get_db()
+        app.logger.warning("init_db: schema")
+        
         if isinstance(db, _PgConn):
             db.executescript(SCHEMA)
         else:
@@ -425,9 +428,11 @@ def init_db(app):
                     # another worker added it first
                     db.rollback()
         db.commit()
+        app.logger.warning("init_db: seed")
         from .seed import seed_if_empty
 
         seed_if_empty(db)
+        app.logger.warning("init_db: seed done")
 
 
 def init_app(app):
