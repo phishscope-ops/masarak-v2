@@ -771,7 +771,7 @@
     const icon = $("#themeIcon");
     if (icon) {
       icon.innerHTML = theme === "light"
-        ? '<path d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.42-1.42M4.92 19.08l1.42-1.42m11.32 0 1.42 1.42M4.92 4.92l1.42 1.42"/><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'
+        ? '<path d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.42-1.42M4.92 19.08l1.42-1.42m11.32 0 1.42 1.42M4.92 4.92l1.42 1.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'
         : '<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/>';
     }
   }
