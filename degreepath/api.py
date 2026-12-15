@@ -28,7 +28,7 @@ def register():
     if err:
         return jsonify({"error": err}), 400
     if security.signup_blocked():
-        return jsonify({"error": "محاولات تسجيل كتير، جرّب بعد شوية"}), 429
+        return jsonify({"error": "عدد الحسابات الجديدة من الشبكة دي وصل للحد. جرّب تاني بعد ساعة."}), 429
     security.record_signup()
     try:
         uid = register_user(email, password, name)
