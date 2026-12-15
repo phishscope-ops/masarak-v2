@@ -43,15 +43,19 @@ def create_app(test_config=None):
     state = {"ready": False, "error": None}
     boot_lock = threading.Lock()
 
+    def bootstrap_locked():
+        """Runs while the caller already holds boot_lock."""
+        if state["ready"]:
+            return
+        db.init_db(app)
+        state["ready"] = True
+        state["error"] = None
+
     def bootstrap():
         if state["ready"]:
             return
         with boot_lock:
-            if state["ready"]:
-                return
-            db.init_db(app)
-            state["ready"] = True
-            state["error"] = None
+            bootstrap_locked()
 
     def post_boot():
         """Feed refresh and the old-session purge: slow, and nothing waits on them."""
@@ -86,7 +90,12 @@ def create_app(test_config=None):
         if boot_lock.acquire(timeout=3):
             try:
                 if not state["ready"]:
-                    bootstrap_safe()
+                    try:
+                        bootstrap_locked()
+                        threading.Thread(target=post_boot, name="post-boot", daemon=True).start()
+                    except Exception as exc:
+                        state["error"] = str(exc)[:300]
+                        app.logger.exception("database bootstrap failed")
             finally:
                 boot_lock.release()
         if state["ready"]:
