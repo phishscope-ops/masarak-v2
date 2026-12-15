@@ -289,9 +289,19 @@ class _PgConn:
 
 
 def _with_ssl(dsn):
-    if "sslmode=" in dsn:
+    """Add TLS and a connect timeout.
+
+    psycopg2 waits forever by default, so a stalled host (a sleeping Postgres, a
+    pooler that accepts the socket but never answers) hangs startup with nothing
+    in the log. Ten seconds turns that into a visible error."""
+    extra = []
+    if "sslmode=" not in dsn:
+        extra.append("sslmode=require")
+    if "connect_timeout=" not in dsn:
+        extra.append("connect_timeout=10")
+    if not extra:
         return dsn
-    return dsn + ("&" if "?" in dsn else "?") + "sslmode=require"
+    return dsn + ("&" if "?" in dsn else "?") + "&".join(extra)
 
 
 def connect_dsn(dsn):
@@ -319,6 +329,13 @@ def _reuse_pg(dsn):
     over a second). A cheap ping detects connections Neon dropped while idle."""
     import time
     c = getattr(_local, "conn", None)
+    if c is not None and getattr(_local, "dsn", None) != dsn:
+        try:
+            c.close()
+        except Exception:
+            pass
+        c = None
+        _local.conn = None
     if c is not None:
         try:
             # a connection used in the last 15 s is alive: skip the ping round trip
@@ -336,6 +353,7 @@ def _reuse_pg(dsn):
             _local.conn = None
     c = connect_dsn(dsn)
     _local.conn = c
+    _local.dsn = dsn
     _local.used = time.time()
     return c
 
