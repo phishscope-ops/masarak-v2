@@ -474,6 +474,10 @@ def refresh(db_path, run_id=None):
                 for sid in ids:
                     db.execute("INSERT INTO live_job_skills (job_id, skill_id, importance) VALUES (?,?,?)",
                                (jid, sid, 3 if sid in core else 2))
+                # release the write lock regularly: one long transaction blocks
+                # every other write on the same file for the whole refresh
+                if len(seen) % 100 == 0:
+                    db.commit()
             db.commit()
             # jobs stored earlier but not kept this time
             listed = {it["ext_id"] for it in items}
