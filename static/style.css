@@ -449,3 +449,7 @@ main{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,4vw,40px) 90px}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+.btn.busy{opacity:.75;cursor:progress}
+.btn.busy::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;display:inline-block;margin-inline-end:8px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
