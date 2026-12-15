@@ -12,6 +12,9 @@ def create_app(test_config=None):
         base, "degreepath.sqlite3"
     )
     app.config["ADMIN_PASSWORD"] = os.environ.get("ADMIN_PASSWORD", "")
+    # the feed can be switched off from the environment: during a demo the bulk
+    # refresh holds the database write lock long enough to stall sign-in
+    app.config["FEED_AUTO"] = os.environ.get("FEED_AUTO", "1") not in ("0", "false", "False")
     app.config["JSON_AS_ASCII"] = False
     if test_config:
         app.config.update(test_config)
