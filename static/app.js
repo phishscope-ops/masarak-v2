@@ -78,7 +78,7 @@
     $("#authSub").textContent = authMode === "login" ? "سجّل دخولك وكمّل من مكانك." : "اسم، إيميل، وباسورد — وخلاص.";
     $("#authSubmit").textContent = authMode === "login" ? "دخول" : "إنشاء الحساب";
     $$("#authSeg button").forEach((b) => b.classList.toggle("on", b.dataset.mode === authMode));
-    $$("[data-only=register]", modal).forEach((el) => (el.style.display = authMode === "register" ? "" : "none"));
+    $$("[data-only=register]", modal).forEach((el) => (el.style.display = authMode === "register" ? "block" : "none"));
     $("#authError").hidden = true;
     modal.hidden = false;
     setTimeout(() => { const i = $("input[name=" + (authMode === "register" ? "name" : "email") + "]", modal); i && i.focus(); }, 60);
