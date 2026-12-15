@@ -521,9 +521,24 @@
             '<button class="btn ghost sm" data-add="' + c.id + '" style="margin-top:10px">ضيفها</button></div>').join("")
             : '<p class="muted">مفيش مواد للسنة دي في القسم ده.</p>';
           $$("#catGrid [data-add]").forEach((b) => (b.onclick = async () => {
-            try { const r = await api("/courses/from-catalog", { method: "POST", body: JSON.stringify({ catalog_id: Number(b.dataset.add) }) });
-              toast("اتضافت — " + ((r.skills || []).length) + " مهارة"); loadMine();
-            } catch (e) { toast(e.message); }
+            if (b.disabled) return;
+            const label = b.textContent;
+            b.disabled = true;
+            b.textContent = "بيتضاف…";
+            b.classList.add("busy");
+            try {
+              const r = await api("/courses/from-catalog", { method: "POST", body: JSON.stringify({ catalog_id: Number(b.dataset.add) }) });
+              toast("اتضافت — " + ((r.skills || []).length) + " مهارة");
+              b.textContent = "اتضافت ✓";
+              loadMine();
+            } catch (e) {
+              toast(e.message);
+              b.textContent = label;
+            } finally {
+              b.disabled = false;
+              b.classList.remove("busy");
+              setTimeout(() => { if (b.textContent === "اتضافت ✓") b.textContent = label; }, 2500);
+            }
           }));
         };
         $$("#depFilters button").forEach((b) => (b.onclick = () => {
