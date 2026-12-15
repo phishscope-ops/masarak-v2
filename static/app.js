@@ -262,7 +262,7 @@
   /* ---------------- views ---------------- */
   async function viewHome() {
     setNav("home");
-    app.innerHTML = '<section class="hero"><div><span class="eyebrow">مسارك ٢ · نسخة جديدة</span>' +
+    app.innerHTML = '<section class="hero"><div><span class="eyebrow">من موادك… لشغلانة</span>' +
       '<h1>من موادك الدراسية<br><span class="grad">لشغلانة بتعرف تعملها</span></h1>' +
       '<p class="lede">مسارك بيحوّل موادك لمهارات، ويوريك الفجوة بينك وبين كل تخصص، ويديك خطة تعلّم مجانية بلينكات جاهزة — ومعاك مرشد يجاوبك جوّه الموقع.</p>' +
       '<div class="hero-cta"><button class="btn primary" id="ctaStart">ابدأ دلوقتي</button>' +
@@ -543,8 +543,54 @@
     bindGuide("page");
   }
 
+
+  /* ---------------- credits ---------------- */
+  // Names come from one place. Fill the five student names here and they appear
+  // in the footer and on the credits page.
+  const CREDITS = {
+    // The 15 names drop in here; the layout below handles them in columns.
+    students: [],
+    supervisor: "د. لمياء المنشاوي",
+  };
+
+  function renderCredits() {
+    const box = $("#credits");
+    if (!box) return;
+    const names = CREDITS.students.filter(Boolean);
+    box.innerHTML =
+      '<div class="credits-head"><b>إعداد وتصميم:</b> <span>' + (names.length ? names.length + " طالب" : "") + "</span></div>" +
+      (names.length
+        ? '<ul class="credits-grid">' + names.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>"
+        : "") +
+      '<div class="credits-sup"><b>تحت إشراف:</b> ' + esc(CREDITS.supervisor) + "</div>";
+  }
+
+  /* ---------------- theme ---------------- */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const icon = $("#themeIcon");
+    if (icon) {
+      icon.innerHTML = theme === "light"
+        ? '<path d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.42-1.42M4.92 19.08l1.42-1.42m11.32 0 1.42 1.42M4.92 4.92l1.42 1.42"/><circle cx="12" cy="12" r="4.2" fill="currentColor"/>'
+        : '<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/>';
+    }
+  }
+  function initTheme() {
+    const saved = localStorage.getItem("masarak_theme");
+    const prefers = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    const q = new URLSearchParams(location.search).get("theme");
+    applyTheme(q === "light" || q === "dark" ? q : (saved || "dark"));
+    const btn = $("#themeToggle");
+    if (btn) btn.onclick = () => {
+      const next = (document.documentElement.getAttribute("data-theme") === "light") ? "dark" : "light";
+      applyTheme(next);
+      localStorage.setItem("masarak_theme", next);
+    };
+  }
+
   /* ---------------- router ---------------- */
   async function render() {
+    renderCredits();
     const hash = (location.hash || "#/").replace(/^#\/?/, "");
     const [seg, param] = hash.split("/");
     window.scrollTo({ top: 0, behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
@@ -569,6 +615,7 @@
   }, { passive: true });
 
   (async function boot() {
+    initTheme();
     await loadUser();
     paintUser();
     await render();
