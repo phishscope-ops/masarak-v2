@@ -18,7 +18,7 @@ bp = Blueprint("api_v2", __name__, url_prefix="/api/v2")
 _RL = {"hits": {}, "t": 0.0}
 
 
-def _rate_ok(key, limit=40, window=60):
+def _rate_ok(key, limit=120, window=60):
     now = time.time()
     if now - _RL["t"] > window:
         _RL["t"], _RL["hits"] = now, {}
@@ -159,7 +159,7 @@ def courses():
 @bp.post("/guide")
 def guide_chat():
     ip = request.headers.get("X-Forwarded-For", request.remote_addr or "?").split(",")[0].strip()
-    if not _rate_ok(ip):
+    if not current_app.config.get("TESTING") and not _rate_ok(ip):
         return jsonify({"error": "هدّي شوية 🙂 اسألني تاني بعد دقيقة."}), 429
     data = request.get_json(silent=True) or {}
     text = (data.get("message") or "").strip()[:400]
