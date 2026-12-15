@@ -267,6 +267,7 @@
       '<p class="lede">مسارك بيحوّل موادك لمهارات، ويوريك الفجوة بينك وبين كل تخصص، ويديك خطة تعلّم مجانية بلينكات جاهزة — ومعاك مرشد يجاوبك جوّه الموقع.</p>' +
       '<div class="hero-cta"><button class="btn primary" id="ctaStart">ابدأ دلوقتي</button>' +
       '<button class="btn ghost" id="ctaGuide">اسأل المرشد</button></div>' +
+      '<div id="dashStrip"></div>' +
       '<div class="hero-stats" id="heroStats">' +
       '<div class="stat"><b id="stTracks">53</b><span>تخصص</span></div>' +
       '<div class="stat"><b id="stSkills">154</b><span>مهارة</span></div>' +
@@ -301,6 +302,19 @@
 
     try {
       const out = await api("/v2/home");
+      if (state.user) {
+        try {
+          const [sk, mt, pf] = await Promise.all([api("/skills"), api("/matches"), api("/profile")]);
+          const best = (mt.matches || [])[0];
+          const strip = $("#dashStrip");
+          if (strip) strip.innerHTML = '<div class="steps reveal" style="grid-template-columns:repeat(4,1fr);margin-bottom:22px">' +
+            '<div class="step"><b class="num">' + ((sk.skills || []).length) + '</b><h4>مهارة عندك</h4></div>' +
+            '<div class="step"><b class="num">' + (best ? Math.round(best.match_pct) + "%" : "-") + '</b><h4>أعلى تطابق</h4></div>' +
+            '<div class="step"><b class="num" style="font-size:15px">' + esc(best ? (best.title_ar || best.title) : "-") + '</b><h4>أقرب تخصص</h4></div>' +
+            '<div class="step"><b class="num" style="font-size:15px">' + esc((pf.profile && pf.profile.target_job_title_ar) || "-") + '</b><h4>هدفك</h4></div></div>';
+          reveal();
+        } catch (e) {}
+      }
       const s = out.stats || {};
       const put = (id, v) => { const el = $("#" + id); if (el && v != null) el.textContent = ar(v); };
       put("stTracks", s.tracks); put("stSkills", s.skills); put("stFaculty", s.faculty_courses); put("stJobs", s.jobs);
@@ -316,7 +330,7 @@
   }
 
   async function viewExplore() {
-    setNav("explore");
+    setNav("jobs");
     app.innerHTML = '<section class="section"><div class="section-head"><div><h2>التخصصات</h2>' +
       '<p>اختار المجال، وافتح التخصص تشوف مهاراته وخريطة التعلّم المجانية.</p></div></div>' +
       '<div class="filters" id="catFilters"></div><div class="grid" id="tracks">' +
@@ -359,7 +373,7 @@
   }
 
   async function viewTrack(id) {
-    setNav("explore");
+    setNav("jobs");
     app.innerHTML = '<div class="track-hero reveal" id="trackHero"><div class="skeleton" style="height:120px"></div></div><div id="stages"></div>';
     try {
       const t = await api("/v2/track/" + id);
@@ -391,7 +405,7 @@
   }
 
   async function viewJobs() {
-    setNav("jobs");
+    setNav("feed");
     app.innerHTML = '<section class="section"><div class="section-head"><div><h2>وظائف اليوم</h2>' +
       '<p>بتتحدّث كل يوم من مصادر مختلفة. نسبة التطابق محسوبة على مهاراتك.</p></div></div>' +
       '<div class="filters" id="jobFilters"><button data-c="" class="on">الكل</button><button data-c="eg">مصر</button><button data-c="world">العالم</button></div>' +
@@ -455,6 +469,172 @@
     }));
     $("#courseSearch").addEventListener("submit", (e) => { e.preventDefault(); paint(e.target.q.value.trim()); });
     paint("");
+  }
+
+
+  async function viewMySkills() {
+    setNav("courses");
+    if (!state.user) {
+      app.innerHTML = '<section class="section" style="text-align:center;max-width:520px;margin:0 auto">' +
+        '<h2>مهاراتي</h2><p class="muted" style="margin:12px 0 24px">سجّل دخول عشان تضيف موادك ومواد كليتك، والموقع يستخرج مهاراتك ويحسب الفجوة.</p>' +
+        '<button class="btn primary" id="meLogin">دخول</button> <button class="btn ghost" id="meRegister">حساب جديد</button></section>';
+      $("#meLogin").onclick = () => openAuth("login");
+      $("#meRegister").onclick = () => openAuth("register");
+      return;
+    }
+    app.innerHTML = '<section class="section"><div class="section-head"><div><h2>مهاراتي</h2>' +
+      '<p>مواد كليتك أو كورساتك أو مهاراتك — وكلها بتتحول لمهارات في ملفك.</p></div></div>' +
+      '<div class="filters" id="myTabs"><button class="on" data-t="faculty">مواد كليتي</button>' +
+      '<button data-t="add">ضيف مادة/كورس</button><button data-t="skill">ضيف مهارة</button></div>' +
+      '<div id="myBody"></div>' +
+      '<div class="section" style="padding-top:34px"><div class="section-head"><div><h3 style="font-size:20px">اللي عندك دلوقتي</h3></div></div><div id="myCourses"></div></div>' +
+      '</section>';
+    const body = $("#myBody");
+    const loadMine = async () => {
+      try {
+        const out = await api("/courses");
+        const list = out.courses || [];
+        $("#myCourses").innerHTML = list.length
+          ? list.map((c) => '<div class="job"><div class="job-main"><h4>' + esc(c.title) + "</h4>" +
+              '<div class="sub">' + (c.skills || []).map((k) => '<span class="chip">' + esc(k.name) + "</span>").join("") + "</div></div></div>").join("")
+          : '<p class="muted">لسه مضفتش حاجة.</p>';
+      } catch (e) {}
+    };
+    const paintFaculty = async () => {
+      body.innerHTML = '<div class="skeleton" style="height:120px"></div>';
+      try {
+        const out = await api("/catalog");
+        const deps = out.departments || [];
+        const all = out.catalog || [];
+        body.innerHTML = '<div class="filters" id="depFilters">' + deps.map((d, i) =>
+          '<button data-d="' + esc(d.key) + '"' + (i === 0 ? ' class="on"' : "") + ">" + esc(d.label) + "</button>").join("") +
+          '</div><div class="filters" id="yearFilters">' + [1,2,3,4,5].map((y) =>
+          '<button data-y="' + y + '"' + (y === 1 ? ' class="on"' : "") + ">سنة " + y + "</button>").join("") +
+          '</div><div class="grid" id="catGrid"></div>';
+        let dep = deps[0] ? deps[0].key : "", year = 1;
+        const paint = () => {
+          const rows = all.filter((c) => c.department === dep && String(c.level) === String(year));
+          $("#catGrid").innerHTML = rows.length ? rows.map((c) =>
+            '<div class="card"><div class="cat">' + esc(c.title_en || "") + "</div><h3>" + esc(c.title) + "</h3>" +
+            '<div class="meta">' + (c.skills || []).slice(0, 3).map((k) => '<span class="chip">' + esc(k) + "</span>").join("") + "</div>" +
+            '<button class="btn ghost sm" data-add="' + c.id + '" style="margin-top:10px">ضيفها</button></div>').join("")
+            : '<p class="muted">مفيش مواد للسنة دي في القسم ده.</p>';
+          $$("#catGrid [data-add]").forEach((b) => (b.onclick = async () => {
+            try { const r = await api("/courses/from-catalog", { method: "POST", body: JSON.stringify({ catalog_id: Number(b.dataset.add) }) });
+              toast("اتضافت — " + ((r.skills || []).length) + " مهارة"); loadMine();
+            } catch (e) { toast(e.message); }
+          }));
+        };
+        $$("#depFilters button").forEach((b) => (b.onclick = () => {
+          $$("#depFilters button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); dep = b.dataset.d; paint();
+        }));
+        $$("#yearFilters button").forEach((b) => (b.onclick = () => {
+          $$("#yearFilters button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); year = Number(b.dataset.y); paint();
+        }));
+        paint();
+      } catch (e) { body.innerHTML = '<p class="muted">' + esc(e.message) + "</p>"; }
+    };
+    const paintAdd = () => {
+      body.innerHTML = '<div class="card" style="max-width:560px"><h3>ضيف مادة أو كورس</h3>' +
+        '<p class="desc">اكتب الاسم والوصف، والموقع يستخرج المهارات لوحده.</p>' +
+        '<form id="addCourse" style="margin-top:10px"><label class="field"><span>اسم المادة</span><input name="title" required placeholder="مثال: قواعد البيانات"></label>' +
+        '<label class="field"><span>وصف قصير (اختياري)</span><textarea name="description" placeholder="SQL, ERD, normalization…"></textarea></label>' +
+        '<button class="btn primary wide" type="submit">أضف</button></form></div>';
+      $("#addCourse").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        try {
+          const out = await api("/courses", { method: "POST", body: JSON.stringify({ title: f.title.value.trim(), description: f.description.value.trim() }) });
+          toast((out.extracted_skills || []).length ? "اتضافت — " + out.extracted_skills.length + " مهارة" : "اتضافت");
+          f.reset(); loadMine();
+        } catch (err) { toast(err.message); }
+      });
+    };
+    const paintSkill = () => {
+      body.innerHTML = '<div class="card" style="max-width:560px"><h3>ضيف مهارة</h3>' +
+        '<label class="field"><span>دوّر على مهارة</span><input id="skillSearch" placeholder="Python, SQL, تحليل بيانات…" autocomplete="off"></label>' +
+        '<div id="skillResults" style="display:flex;flex-direction:column;gap:8px"></div></div>';
+      let tmr;
+      $("#skillSearch").addEventListener("input", (e) => {
+        clearTimeout(tmr);
+        const q = e.target.value.trim();
+        if (q.length < 2) { $("#skillResults").innerHTML = ""; return; }
+        tmr = setTimeout(async () => {
+          try {
+            const out = await api("/skills/search?q=" + encodeURIComponent(q));
+            const items = (out.skills || []).slice(0, 8);
+            $("#skillResults").innerHTML = items.map((k) =>
+              '<button class="btn ghost sm" data-id="' + k.id + '" style="justify-content:space-between">' +
+              '<span>' + esc(k.name_ar || k.name) + ' <span class="muted tiny">' + esc(k.name) + "</span></span><span>+</span></button>").join("") ||
+              '<p class="muted tiny">مفيش نتايج</p>';
+            $$("#skillResults button").forEach((b) => (b.onclick = async () => {
+              try { await api("/skills/add", { method: "POST", body: JSON.stringify({ skill_id: Number(b.dataset.id) }) }); toast("اتضافت ✓"); loadMine(); }
+              catch (err) { toast(err.message); }
+            }));
+          } catch (err) {}
+        }, 220);
+      });
+    };
+    $$("#myTabs button").forEach((b) => (b.onclick = () => {
+      $$("#myTabs button").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on");
+      if (b.dataset.t === "faculty") paintFaculty();
+      else if (b.dataset.t === "add") paintAdd();
+      else paintSkill();
+    }));
+    paintFaculty();
+    loadMine();
+  }
+
+  async function viewProfile() {
+    setNav("profile");
+    if (!state.user) {
+      app.innerHTML = '<section class="section" style="text-align:center;max-width:520px;margin:0 auto">' +
+        '<h2>ملفي</h2><p class="muted" style="margin:12px 0 24px">سجّل دخول تعدّل بياناتك وهدفك.</p>' +
+        '<button class="btn primary" id="meLogin">دخول</button></section>';
+      $("#meLogin").onclick = () => openAuth("login");
+      return;
+    }
+    app.innerHTML = '<section class="section"><div class="section-head"><div><h2>ملفي</h2><p>بياناتك وهدفك — بنحسب عليها الأنسب ليك.</p></div></div>' +
+      '<div class="card" style="max-width:620px"><form id="profForm">' +
+      '<label class="field"><span>الاسم</span><input value="' + esc(state.user.name || "") + '" disabled></label>' +
+      '<label class="field"><span>الجامعة</span><input name="university" placeholder="جامعة بورسعيد"></label>' +
+      '<label class="field"><span>التخصص</span><input name="major" placeholder="نظم معلومات"></label>' +
+      '<label class="field"><span>السنة الدراسية</span><input name="study_year" placeholder="الثالثة"></label>' +
+      '<label class="field"><span>هدفك (التخصص المستهدف)</span><select name="target_job_id" id="targetSel"><option value="">اختار مسار…</option></select></label>' +
+      '<button class="btn primary wide" type="submit">حفظ</button></form></div>' +
+      '<div class="section" style="padding-top:30px"><div class="section-head"><div><h3 style="font-size:20px">أقرب التخصصات ليك</h3></div></div><div class="grid" id="myMatches"></div></div></section>';
+    try {
+      const [prof, tracks] = await Promise.all([api("/profile"), api("/v2/explore")]);
+      const p = prof.profile || {};
+      const f = $("#profForm");
+      f.university.value = p.university || "";
+      f.major.value = p.major || "";
+      f.study_year.value = p.study_year || "";
+      $("#targetSel").innerHTML = '<option value="">اختار مسار…</option>' + tracks.tracks.map((t) =>
+        '<option value="' + t.id + '"' + (String(p.target_job_id) === String(t.id) ? " selected" : "") + ">" + esc(t.title_ar || t.title) + "</option>").join("");
+    } catch (e) {}
+    $("#profForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        await api("/profile", { method: "PUT", body: JSON.stringify({
+          university: f.university.value.trim(), major: f.major.value.trim(),
+          study_year: f.study_year.value.trim(),
+          target_job_id: f.target_job_id.value ? Number(f.target_job_id.value) : null,
+        }) });
+        toast("اتحفظ ✓");
+      } catch (err) { toast(err.message); }
+    });
+    try {
+      const out = await api("/matches");
+      const top = (out.matches || []).slice(0, 6);
+      $("#myMatches").innerHTML = top.length ? top.map((m) =>
+        '<a class="card" href="#/track/' + m.job_id + '"><div class="cat">' + esc(m.category || "") + "</div>" +
+        "<h3>" + esc(m.title_ar || m.title) + "</h3>" +
+        '<div class="meta"><span class="chip cyan">' + m.match_pct + "% تطابق</span></div></a>").join("")
+        : '<p class="muted">ضيف موادك الأول من «مهاراتي».</p>';
+    } catch (e) {}
   }
 
   async function viewMe() {
@@ -568,6 +748,10 @@
   /* ---------------- theme ---------------- */
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
+    const lbl = $("#themeLabel");
+    if (lbl) lbl.textContent = theme === "light" ? "غامق" : "فاتح";
+    const tb = $("#themeToggle");
+    if (tb) tb.setAttribute("aria-label", theme === "light" ? "التبديل للوضع الغامق" : "التبديل للوضع الفاتح");
     const icon = $("#themeIcon");
     if (icon) {
       icon.innerHTML = theme === "light"
@@ -596,12 +780,12 @@
     window.scrollTo({ top: 0, behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
     app.innerHTML = "";
     try {
-      if (!seg) await viewHome();
-      else if (seg === "explore") await viewExplore();
+      if (!seg || seg === "dashboard") await viewHome();
+      else if (seg === "explore" || seg === "jobs") await viewExplore();
       else if (seg === "track" && param) await viewTrack(param);
-      else if (seg === "jobs") await viewJobs();
-      else if (seg === "courses") await viewCourses();
-      else if (seg === "me") await viewMe();
+      else if (seg === "feed") await viewJobs();
+      else if (seg === "courses" || seg === "me") await viewMySkills();
+      else if (seg === "profile") await viewProfile();
       else if (seg === "guide") viewGuide();
       else await viewHome();
     } catch (e) {
