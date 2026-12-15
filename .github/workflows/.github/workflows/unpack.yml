@@ -1,0 +1,19 @@
+name: unpack
+on:
+  push:
+    paths:
+      - 'app.zip'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o app.zip -d . && rm -f app.zip
+      - run: |
+          git config user.name "unpack"
+          git config user.email "unpack@users.noreply.github.com"
+          git add -A
+          git commit -m "unpack app" || true
+          git push
