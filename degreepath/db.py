@@ -418,7 +418,12 @@ def init_db(app):
                                 ("course_catalog", "title_en", "TEXT DEFAULT ''"),
                                 ("profiles", "department", "TEXT DEFAULT ''")):
             if col not in _table_columns(db, table):
-                db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+                try:
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+                    db.commit()
+                except Exception:
+                    # another worker added it first
+                    db.rollback()
         db.commit()
         from .seed import seed_if_empty
 
