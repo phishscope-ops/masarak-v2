@@ -226,7 +226,7 @@ main{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,4vw,40px) 90px}
 .guide-wrap{
   display:flex;flex-direction:column;background:rgba(11,16,36,.7);
   border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;height:min(72vh,720px);
-  box-shadow:var(--shadow);margin:22px auto 0;width:100%;max-width:880px;
+  box-shadow:var(--shadow);margin:22px 0 0;width:100%;max-width:880px;
 }
 .guide-head{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);flex:0 0 auto}
 .guide-head .avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,var(--cyan),var(--violet));display:grid;place-items:center;font-weight:900;color:#04060F}
@@ -420,7 +420,7 @@ main{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,4vw,40px) 90px}
   .steps{grid-template-columns:repeat(2,1fr)}
   .navlinks{display:none}
   .topbar-actions .btn{padding:9px 15px;font-size:13.5px}
-  .guide-wrap{height:calc(100vh - 210px)}
+  .guide-wrap{height:calc(100dvh - 300px);min-height:360px}
 }
 @media (max-width:720px){
   body{padding-bottom:74px}
