@@ -50,7 +50,9 @@ def create_app(test_config=None):
         """Runs while the caller already holds boot_lock."""
         if state["ready"]:
             return
+        app.logger.warning("bootstrap: init_db start")
         db.init_db(app)
+        app.logger.warning("bootstrap: init_db done")
         state["ready"] = True
         state["error"] = None
 
