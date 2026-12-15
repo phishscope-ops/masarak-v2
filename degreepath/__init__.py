@@ -1,7 +1,8 @@
 """مسارك (DegreePath AI) - application factory."""
 import os
+import threading
 
-from flask import Flask, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 
 
 def create_app(test_config=None):
@@ -31,19 +32,57 @@ def create_app(test_config=None):
     from . import db
 
     db.init_app(app)
-    db.init_db(app)
 
     from . import feed
 
-    with app.app_context():
-        feed.maybe_refresh(app, db.get_db())
+    # The schema, the seed and the feed check all talk to the database. Doing that
+    # during import means a slow or unreachable database keeps the process from
+    # binding its port, and the deploy is killed with no traceback in the log.
+    # So it runs in the background (and on the first request as a fallback) while
+    # the server is already listening.
+    state = {"ready": False, "error": None}
+    boot_lock = threading.Lock()
+
+    def bootstrap():
+        if state["ready"]:
+            return
+        with boot_lock:
+            if state["ready"]:
+                return
+            db.init_db(app)
+            with app.app_context():
+                feed.maybe_refresh(app, db.get_db())
+                security.purge_old()
+            state["ready"] = True
+            state["error"] = None
+
+    def bootstrap_safe():
+        try:
+            bootstrap()
+        except Exception as exc:  # keep the process up and make the failure visible
+            state["error"] = str(exc)[:300]
+            app.logger.exception("database bootstrap failed")
+
+    if test_config:
+        # tests create the app and use the database straight away: run it inline
+        bootstrap_safe()
+    else:
+        threading.Thread(target=bootstrap_safe, name="db-bootstrap", daemon=True).start()
+
+    @app.before_request
+    def _ensure_db_ready():
+        if state["ready"]:
+            return None
+        if request.path == "/health" or not request.path.startswith("/api"):
+            return None
+        bootstrap_safe()
+        if state["ready"]:
+            return None
+        return jsonify({"error": "قاعدة البيانات لسه بتجهز، جرّب تاني بعد لحظات."}), 503
 
     from .admin import bp as admin_bp
     from .api import bp as api_bp
     from .api_v2 import bp as api_v2_bp
-
-    with app.app_context():
-        security.purge_old()
 
     app.register_blueprint(api_bp)
     app.register_blueprint(api_v2_bp)
