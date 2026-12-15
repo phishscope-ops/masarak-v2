@@ -35,12 +35,25 @@ def _user_id():
         return None
 
 
+def _scalar(row, default=0):
+    """First column of a row, on sqlite3.Row and on Postgres dict rows alike."""
+    if row is None:
+        return default
+    try:
+        return row[0]
+    except Exception:
+        try:
+            return list(row.values())[0]
+        except Exception:
+            return default
+
+
 @bp.get("/home")
 def home():
     db = get_db()
     def count(sql):
         try:
-            return db.execute(sql).fetchone()[0]
+            return _scalar(db.execute(sql).fetchone())
         except Exception:
             return 0
     stats = {
@@ -54,8 +67,8 @@ def home():
         "SELECT id, title, title_ar, category, description FROM jobs ORDER BY id LIMIT 6").fetchall()]
     for t in tracks:
         t["category_label"] = CATEGORY_LABELS.get(t["category"], t["category"])
-        t["n_skills"] = db.execute(
-            "SELECT COUNT(*) FROM job_skills WHERE job_id = ?", (t["id"],)).fetchone()[0]
+        t["n_skills"] = _scalar(db.execute(
+            "SELECT COUNT(*) FROM job_skills WHERE job_id = ?", (t["id"],)).fetchone())
     cats = [dict(r) for r in db.execute(
         "SELECT category, COUNT(*) AS n FROM jobs GROUP BY category ORDER BY n DESC").fetchall()]
     for c in cats:
