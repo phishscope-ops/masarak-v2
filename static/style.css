@@ -224,15 +224,15 @@ main{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,4vw,40px) 90px}
 /* ---------- guide ---------- */
 #homeGuide{height:min(60vh,560px)}
 .guide-wrap{
-  display:grid;grid-template-columns:1fr;gap:0;background:rgba(11,16,36,.7);
+  display:flex;flex-direction:column;background:rgba(11,16,36,.7);
   border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;height:min(72vh,720px);
-  box-shadow:var(--shadow);margin-top:22px;
+  box-shadow:var(--shadow);margin:22px auto 0;width:100%;max-width:880px;
 }
-.guide-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.guide-head{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03);flex:0 0 auto}
 .guide-head .avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,var(--cyan),var(--violet));display:grid;place-items:center;font-weight:900;color:#04060F}
 .guide-head h3{font-size:15.5px}
 .guide-head p{font-size:12px;color:var(--muted)}
-.guide-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.guide-log{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;overscroll-behavior:contain}
 .msg{max-width:min(78%,620px);padding:13px 16px;border-radius:18px;font-size:14.5px;white-space:pre-wrap;line-height:1.85}
 .msg.bot{background:rgba(255,255,255,.055);border:1px solid var(--line);border-start-start-radius:6px;align-self:flex-start}
 .msg.me{background:linear-gradient(135deg,var(--cyan),#38BDF8);color:#04060F;font-weight:600;border-end-end-radius:6px;align-self:flex-end}
@@ -245,13 +245,13 @@ main{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,4vw,40px) 90px}
 .msg-card .t{font-size:13.5px;font-weight:700}
 .msg-card .s{font-size:11.5px;color:var(--muted)}
 .msg-card .tag{margin-inline-start:auto;font-size:10.5px;color:var(--cyan);white-space:nowrap}
-.chips-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 12px}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 12px;flex:0 0 auto}
 .chips-row button{
   font-size:12.5px;padding:7px 13px;border-radius:999px;border:1px solid var(--line-2);
   color:var(--muted);background:rgba(255,255,255,.03);transition:.2s;
 }
 .chips-row button:hover{color:var(--ink);border-color:var(--cyan);background:rgba(34,211,238,.1)}
-.guide-input{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+.guide-input{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);background:rgba(255,255,255,.02);flex:0 0 auto}
 .guide-input input{
   flex:1;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;
   padding:13px 16px;color:var(--ink);font-family:inherit;font-size:14.5px;outline:none;transition:.2s;
