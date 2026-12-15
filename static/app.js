@@ -94,8 +94,9 @@
   $("#authForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
-    const payload = { email: f.email.value.trim(), password: f.password.value };
-    if (authMode === "register") payload.name = f.name.value.trim();
+    const el = (n) => (f.elements && f.elements[n]) || f.querySelector('[name="' + n + '"]');
+    const payload = { email: (el("email").value || "").trim(), password: el("password").value || "" };
+    if (authMode === "register") payload.name = (el("name").value || "").trim();
     const btn = $("#authSubmit");
     btn.disabled = true;
     $("#authError").hidden = true;
