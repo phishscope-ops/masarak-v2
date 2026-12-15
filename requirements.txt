@@ -1,0 +1,7 @@
+Flask>=3.0
+gunicorn>=21.2
+pytest>=8.0
+requests>=2.31
+scikit-learn
+joblib
+psycopg2-binary>=2.9

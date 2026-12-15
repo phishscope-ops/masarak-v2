@@ -1,0 +1,1241 @@
+[
+  {
+    "id": 1,
+    "course_name": "OOP",
+    "department": "ITM",
+    "description": "Students learn Object-Oriented Programming concepts including classes, objects, inheritance, polymorphism, encapsulation using Java / C++.",
+    "keywords": [
+      "inheritance",
+      "polymorphism",
+      "java",
+      "object",
+      "oriented",
+      "programming",
+      "classes",
+      "objects"
+    ],
+    "skills": [
+      "OOP",
+      "Java",
+      "C++",
+      "Inheritance",
+      "Polymorphism"
+    ],
+    "job_description": "Develops and maintains backend applications using OOP principles, designs classes and APIs, Writes clean code, and collaborates with frontend team to deliver software solutions",
+    "suitable_jobs": [
+      "Backend Developer",
+      "Software Developer",
+      "Java Developer"
+    ]
+  },
+  {
+    "id": 2,
+    "course_name": "AI Programming",
+    "department": "ITM",
+    "description": "Students learn AI programming concepts, search algorithms, knowledge representation, and building intelligent agents using Python.",
+    "keywords": [
+      "search",
+      "algorithms",
+      "agents",
+      "python",
+      "programming",
+      "representation",
+      "intelligent"
+    ],
+    "skills": [
+      "Python",
+      "AI",
+      "Search Algorithms",
+      "Agents"
+    ],
+    "job_description": "Develops intellegent systems using python, implements search algorithms and AI logic, builds agents and automation solutions, and integrates AI models into applications.",
+    "suitable_jobs": [
+      "AI Engineer",
+      "AI Developer",
+      "Python Developer"
+    ]
+  },
+  {
+    "id": 3,
+    "course_name": "Mobile App",
+    "department": "ITM",
+    "description": "Students learn mobile application development for Android, UI design, Activities, Firebase integration, and publishing apps.",
+    "keywords": [
+      "mobile",
+      "android",
+      "firebase",
+      "activities",
+      "integration",
+      "publishing",
+      "apps"
+    ],
+    "skills": [
+      "Android",
+      "Kotlin",
+      "Java",
+      "Firebase",
+      "Mobile Development"
+    ],
+    "job_description": "Designs and Develops mobile Apps for Android builds user-friendaly interfaces Firebase and APIs, tests apps and publishes them on Google Play.",
+    "suitable_jobs": [
+      "Mobile App Developer",
+      "Android Developer",
+      "Flutter Developer"
+    ]
+  },
+  {
+    "id": 4,
+    "course_name": "IoT",
+    "department": "ITM",
+    "description": "Students learn Internet of Things fundamentals, sensors, Arduino, Raspberry Pi, MQTT protocol, and building smart connected systems.",
+    "keywords": [
+      "sensors",
+      "arduino",
+      "raspberry",
+      "mqtt",
+      "internet",
+      "things",
+      "fundamentals",
+      "protocol",
+      "smart"
+    ],
+    "skills": [
+      "IoT",
+      "Arduino",
+      "Raspberry Pi",
+      "Sensors",
+      "MQTT"
+    ],
+    "job_description": "Designs and Develops IoT systems usings sensors, Arduino and Rasberry Pi, connects devices via MQTT, collects sensor data and builds smart solutions.",
+    "suitable_jobs": [
+      "IoT Engineer",
+      "Embedded Systems Engineer",
+      "Smart Systems Engineer"
+    ]
+  },
+  {
+    "id": 5,
+    "course_name": "Database",
+    "department": "ITM",
+    "description": "Students learn database design, ER Diagrams, Normalization, SQL queries, Transactions, and Database Management Systems.",
+    "keywords": [
+      "database",
+      "normalization",
+      "sql",
+      "diagrams",
+      "queries",
+      "transactions",
+      "diagram",
+      "mysql"
+    ],
+    "skills": [
+      "SQL",
+      "ER Diagram",
+      "Normalization",
+      "MySQL"
+    ],
+    "job_description": "Designs and manages databases, writs SQL queries, creates ER diagrams, ensures data integrity, performance tuning and Backup for business apps",
+    "suitable_jobs": [
+      "Database Administrator",
+      "SQL Developer",
+      "Backend Developer",
+      "Data Analyst"
+    ]
+  },
+  {
+    "id": 6,
+    "course_name": "Data Science",
+    "department": "ITM",
+    "description": "Students learn data analysis, data cleaning, visualization, statistics, and Python libraries like Pandas, NumPy, Matplotlib.",
+    "keywords": [
+      "analysis",
+      "visualization",
+      "python",
+      "pandas",
+      "numpy",
+      "cleaning",
+      "statistics",
+      "libraries",
+      "like"
+    ],
+    "skills": [
+      "Python",
+      "Pandas",
+      "NumPy",
+      "Data Analysis",
+      "Visualization"
+    ],
+    "job_description": "Analyze large datasets using python, pandas and visualization tools, cleans data, creates dashboards and reports to support business decisins.",
+    "suitable_jobs": [
+      "Data Analyst",
+      "Data Scientist",
+      "Business Analyst"
+    ]
+  },
+  {
+    "id": 7,
+    "course_name": "Application of Algorithm",
+    "department": "ITM",
+    "description": "Students learn algorithm design, complexity analysis, sorting, searching, dynamic programming, greedy algorithms and graph algorithms.",
+    "keywords": [
+      "algorithms",
+      "complexity",
+      "dynamic",
+      "programming",
+      "graph",
+      "algorithm",
+      "analysis",
+      "sorting",
+      "searching"
+    ],
+    "skills": [
+      "Algorithms",
+      "Complexity",
+      "Dynamic Programming",
+      "Graph"
+    ],
+    "job_description": "Design efficient algorithms, analyze time complexity, solves complex programming problems, optimize code performance for large-scale applicatins.",
+    "suitable_jobs": [
+      "Software Engineer",
+      "Backend Developer",
+      "Competitive Programmer"
+    ]
+  },
+  {
+    "id": 8,
+    "course_name": "Computer Vision",
+    "department": "ITM",
+    "description": "Students learn image processing, feature detection, object detection, OpenCV, and deep learning models for vision tasks.",
+    "keywords": [
+      "detection",
+      "image",
+      "processing",
+      "object",
+      "opencv",
+      "feature",
+      "deep",
+      "models",
+      "vision"
+    ],
+    "skills": [
+      "OpenCV",
+      "Python",
+      "Image Processing",
+      "Object Detection"
+    ],
+    "job_description": "Develops computer vision systems using OpenCV and Deep learning, builds object detection and image classification models for real-world applications.",
+    "suitable_jobs": [
+      "Computer Vision Engineer",
+      "AI Engineer",
+      "Machine Learning Engineer"
+    ]
+  },
+  {
+    "id": 9,
+    "course_name": "Computer Network",
+    "department": "ITM",
+    "description": "Students learn network fundamentals, OSI model, TCP/IP, routing, switching, network security and protocols.",
+    "keywords": [
+      "network",
+      "osi",
+      "model",
+      "tcp",
+      "routing",
+      "fundamentals",
+      "switching",
+      "security",
+      "protocols",
+      "networking"
+    ],
+    "skills": [
+      "Networking",
+      "TCP/IP",
+      "OSI Model",
+      "Routing",
+      "Cisco"
+    ],
+    "job_description": "Configures and maintains computer networks, manages routers and switches, troubleshoots TCP-IP issues, ensures network security and connectivity.",
+    "suitable_jobs": [
+      "Network Engineer",
+      "IT Support Engineer",
+      "Network Administrator"
+    ]
+  },
+  {
+    "id": 10,
+    "course_name": "Operating System",
+    "department": "ITM",
+    "description": "Students learn OS concepts including processes, threads, scheduling, memory management, file systems and concurrency.",
+    "keywords": [
+      "threads",
+      "scheduling",
+      "memory",
+      "file",
+      "concurrency",
+      "operating"
+    ],
+    "skills": [
+      "Operating Systems",
+      "Linux",
+      "Process Management"
+    ],
+    "job_description": "manages operating systems, processes and memory, configures Linux servers, automates tasks, monitors system performance and ensures stability",
+    "suitable_jobs": [
+      "System Administrator",
+      "DevOps Engineer",
+      "Backend Developer"
+    ]
+  },
+  {
+    "id": 11,
+    "course_name": "Data Mining",
+    "department": "ITM",
+    "description": "Students learn data mining techniques, classification, clustering, association rules, and using tools to extract patterns from large datasets.",
+    "keywords": [
+      "mining",
+      "classification",
+      "clustering",
+      "association",
+      "rules",
+      "extract",
+      "patterns"
+    ],
+    "skills": [
+      "Data Mining",
+      "Classification",
+      "Clustering",
+      "Weka"
+    ],
+    "job_description": "Extracts patterns from large datasets using classification and clustring, analyzes customers behavior, builds predictive models and provids business insights",
+    "suitable_jobs": [
+      "Data Analyst",
+      "Data Scientist",
+      "Business Intelligence Analyst"
+    ]
+  },
+  {
+    "id": 12,
+    "course_name": "NLP",
+    "department": "ITM",
+    "description": "Students learn Natural Language Processing, tokenization, text preprocessing, sentiment analysis, NER, and language models.",
+    "keywords": [
+      "language",
+      "tokenization",
+      "sentiment",
+      "analysis",
+      "natural",
+      "processing",
+      "text",
+      "preprocessing",
+      "ner",
+      "models"
+    ],
+    "skills": [
+      "NLP",
+      "Python",
+      "NLTK",
+      "Tokenization",
+      "Sentiment Analysis"
+    ],
+    "job_description": "Builds NLP applications using Python and NLTK, develops text processing, sentiment analysis, chatbots and language models to understand human language",
+    "suitable_jobs": [
+      "NLP Engineer",
+      "AI Engineer",
+      "Chatbot Developer",
+      "Data Scientist"
+    ]
+  },
+  {
+    "id": 13,
+    "course_name": "Human Resources",
+    "department": "ITM",
+    "description": "Students learn HR management, recruitment, performance evaluation, organizational behavior and HR information systems.",
+    "keywords": [
+      "recruitment",
+      "performance",
+      "evaluation",
+      "organizational",
+      "behavior",
+      "hris",
+      "communication"
+    ],
+    "skills": [
+      "HR Management",
+      "Recruitment",
+      "HRIS",
+      "Communication"
+    ],
+    "job_description": "manages recruitment process, screens candidates, handles employee relations, evalutes performance, and uses HR systems to support organizational goals",
+    "suitable_jobs": [
+      "HR Specialist",
+      "HR Coordinator",
+      "Recruiter"
+    ]
+  },
+  {
+    "id": 14,
+    "course_name": "Machine Learning",
+    "department": "ITM",
+    "description": "Students learn supervised and unsupervised learning, regression, classification, neural networks, model evaluation using Python and Scikit-learn.",
+    "keywords": [
+      "neural",
+      "networks",
+      "python",
+      "scikit",
+      "supervised",
+      "unsupervised",
+      "regression",
+      "classification",
+      "model"
+    ],
+    "skills": [
+      "Machine Learning",
+      "Python",
+      "Scikit-learn",
+      "Neural Networks"
+    ],
+    "job_description": "Builds and trains machine learning models using Python and Scikit-learn, works on regression",
+    "suitable_jobs": [
+      "Machine Learning Engineer",
+      "Data Scientist",
+      "AI Engineer"
+    ]
+  },
+  {
+    "id": 15,
+    "course_name": "Data Structure",
+    "department": "ITM",
+    "description": "Students learn arrays, linked lists, stacks, queues, trees, graphs, hashing and implementation in C++ / Java.",
+    "keywords": [
+      "trees",
+      "graphs",
+      "java",
+      "arrays",
+      "linked",
+      "lists",
+      "stacks",
+      "queues",
+      "hashing",
+      "implementation"
+    ],
+    "skills": [
+      "Data Structures",
+      "C++",
+      "Java",
+      "Trees",
+      "Graphs"
+    ],
+    "job_description": "Implements data structures like trees, graphs and hash tables, writes efficient C++ / Java code, optimize performance and solves data-driven problems",
+    "suitable_jobs": [
+      "Software Engineer",
+      "Backend Developer",
+      "C++ Developer"
+    ]
+  },
+  {
+    "id": 16,
+    "course_name": "Software Engineering",
+    "department": "ITM",
+    "description": "Students learn software development lifecycle, Agile, requirements analysis, UML diagrams, testing and project management.",
+    "keywords": [
+      "agile",
+      "uml",
+      "testing",
+      "project",
+      "software",
+      "lifecycle",
+      "requirements",
+      "analysis",
+      "diagrams"
+    ],
+    "skills": [
+      "SDLC",
+      "Agile",
+      "UML",
+      "Testing",
+      "Project Management"
+    ],
+    "job_description": "manages software development lifecycle, gathers requirements, creates UML diagrames, coordinates Agile teams, tests software and delivers projects on time.",
+    "suitable_jobs": [
+      "Software Engineer",
+      "Project Manager",
+      "QA Engineer",
+      "Product Manager"
+    ]
+  },
+  {
+    "id": 17,
+    "course_name": "Cloud Computing & Application",
+    "department": "ITM",
+    "description": "Students learn cloud computing models IaaS, PaaS, SaaS, AWS, Azure, virtualization, deployment and cloud-based applications.",
+    "keywords": [
+      "cloud",
+      "computing",
+      "aws",
+      "azure",
+      "models",
+      "iaas",
+      "paas",
+      "saas",
+      "virtualization",
+      "deployment"
+    ],
+    "skills": [
+      "Cloud Computing",
+      "AWS",
+      "Azure",
+      "Docker",
+      "DevOps"
+    ],
+    "job_description": "Deploys and manages cloud applications on AWS and Azure, builds scalable cloud infrastructure, uses Docker and security and availability.",
+    "suitable_jobs": [
+      "Cloud Engineer",
+      "DevOps Engineer",
+      "Cloud Architect"
+    ]
+  },
+  {
+    "id": 18,
+    "course_name": "Fundamentals of Information Technology",
+    "department": "BIS",
+    "description": "Introduces core IT concepts: computer hardware, software, networks, the internet, data representation, and basic information security.",
+    "keywords": [
+      "hardware",
+      "software",
+      "introduces",
+      "core",
+      "computer",
+      "networks",
+      "internet"
+    ],
+    "skills": [
+      "IT literacy",
+      "hardware and software basics",
+      "networking basics",
+      "troubleshooting"
+    ],
+    "job_description": "Supports and maintains an organization's computers, software and networks, and helps staff use technology effectively.",
+    "suitable_jobs": [
+      "IT Support Specialist",
+      "Help Desk Technician",
+      "Junior Systems Administrator"
+    ]
+  },
+  {
+    "id": 19,
+    "course_name": "Office Application Packages",
+    "department": "BIS",
+    "description": "Teaches productivity software for documents, spreadsheets, presentations and databases, including formulas, charts and report formatting.",
+    "keywords": [
+      "formatting",
+      "teaches",
+      "productivity",
+      "software",
+      "documents",
+      "spreadsheets",
+      "presentations",
+      "databases",
+      "formulas"
+    ],
+    "skills": [
+      "Microsoft Excel",
+      "Word",
+      "PowerPoint",
+      "Access",
+      "data entry and formatting",
+      "reporting"
+    ],
+    "job_description": "Prepares business documents, spreadsheets, reports and presentations, and organizes routine data for managers and teams.",
+    "suitable_jobs": [
+      "Administrative Assistant",
+      "Data Entry Specialist",
+      "Office Coordinator",
+      "Junior Data Analyst"
+    ]
+  },
+  {
+    "id": 20,
+    "course_name": "Principles of Management",
+    "department": "BIS",
+    "description": "Covers management theory and functions: planning, organizing, leading and controlling, plus organizational structure, decision making and motivation.",
+    "keywords": [
+      "planning",
+      "organizing",
+      "decision",
+      "theory",
+      "functions",
+      "leading",
+      "controlling",
+      "plus",
+      "organizational"
+    ],
+    "skills": [
+      "Planning",
+      "organizing",
+      "leadership",
+      "decision making",
+      "teamwork",
+      "communication"
+    ],
+    "job_description": "Plans work, coordinates people and resources, and tracks results so a team or unit meets its goals.",
+    "suitable_jobs": [
+      "Management Trainee",
+      "Operations Coordinator",
+      "Team Leader",
+      "Business Administrator"
+    ]
+  },
+  {
+    "id": 21,
+    "course_name": "Principles of Accounting",
+    "department": "BIS",
+    "description": "Introduces the accounting cycle, double-entry bookkeeping, journals, ledgers, trial balance and the basic financial statements.",
+    "keywords": [
+      "accounting",
+      "bookkeeping",
+      "financial",
+      "statements",
+      "introduces",
+      "cycle",
+      "double",
+      "entry",
+      "journals",
+      "ledgers"
+    ],
+    "skills": [
+      "Bookkeeping",
+      "financial statements",
+      "journal entries",
+      "accounting equation",
+      "attention to detail"
+    ],
+    "job_description": "Records financial transactions accurately and prepares basic financial statements for a business.",
+    "suitable_jobs": [
+      "Accounting Assistant",
+      "Bookkeeper",
+      "Junior Accountant",
+      "Accounts Clerk"
+    ]
+  },
+  {
+    "id": 22,
+    "course_name": "Principles of Programming for Business",
+    "department": "BIS",
+    "description": "Introduces programming logic and basic coding to solve business problems: variables, control flow, functions and simple data handling.",
+    "keywords": [
+      "programming",
+      "logic",
+      "coding",
+      "introduces",
+      "solve",
+      "problems",
+      "variables",
+      "control"
+    ],
+    "skills": [
+      "Programming logic",
+      "algorithms",
+      "basic coding",
+      "problem solving",
+      "debugging"
+    ],
+    "job_description": "Writes and tests simple programs and scripts that automate business tasks and process data.",
+    "suitable_jobs": [
+      "Junior Developer",
+      "Business Application Developer",
+      "Automation Assistant",
+      "Software Trainee"
+    ]
+  },
+  {
+    "id": 23,
+    "course_name": "Money and Banking",
+    "department": "BIS",
+    "description": "Explains money, interest rates, banks, central banks, monetary policy, financial markets and how the banking system works.",
+    "keywords": [
+      "banks",
+      "monetary",
+      "policy",
+      "financial",
+      "markets",
+      "banking",
+      "explains",
+      "money",
+      "interest",
+      "rates"
+    ],
+    "skills": [
+      "Banking fundamentals",
+      "monetary policy",
+      "financial markets",
+      "economic analysis"
+    ],
+    "job_description": "Supports banking operations and analyses financial and economic conditions that affect a bank or firm.",
+    "suitable_jobs": [
+      "Bank Teller",
+      "Banking Operations Officer",
+      "Financial Analyst Trainee",
+      "Customer Service Officer (Banking)"
+    ]
+  },
+  {
+    "id": 24,
+    "course_name": "Operating Systems",
+    "department": "BIS",
+    "description": "Studies how operating systems manage processes, memory, files and devices, with practice on Windows and Linux.",
+    "keywords": [
+      "memory",
+      "windows",
+      "linux",
+      "operating",
+      "manage",
+      "files"
+    ],
+    "skills": [
+      "Windows and Linux administration",
+      "process and memory management",
+      "command line",
+      "file systems"
+    ],
+    "job_description": "Installs, configures and maintains operating systems and servers so business systems run reliably.",
+    "suitable_jobs": [
+      "System Administrator",
+      "IT Support Engineer",
+      "Linux Administrator",
+      "Technical Support Specialist"
+    ]
+  },
+  {
+    "id": 25,
+    "course_name": "Information Systems Analysis and Design",
+    "department": "BIS",
+    "description": "Teaches how to study business needs and design information systems: requirements gathering, UML, data flow diagrams and the system development life cycle.",
+    "keywords": [
+      "requirements",
+      "uml",
+      "teaches",
+      "needs",
+      "analysis"
+    ],
+    "skills": [
+      "Requirements analysis",
+      "UML",
+      "process modeling",
+      "documentation",
+      "stakeholder communication"
+    ],
+    "job_description": "Gathers requirements from users, models business processes and turns them into system specifications for developers.",
+    "suitable_jobs": [
+      "Business Analyst",
+      "Systems Analyst",
+      "IT Business Analyst",
+      "Requirements Engineer"
+    ]
+  },
+  {
+    "id": 26,
+    "course_name": "Business Information Systems",
+    "department": "BIS",
+    "description": "Shows how information systems support business operations and decisions, including ERP, CRM, e-commerce and management information systems.",
+    "keywords": [
+      "erp",
+      "crm",
+      "shows",
+      "support",
+      "operations",
+      "decisions"
+    ],
+    "skills": [
+      "ERP and CRM concepts",
+      "business process understanding",
+      "MIS",
+      "IT-business alignment"
+    ],
+    "job_description": "Selects, implements and supports information systems that help a company run and manage its operations.",
+    "suitable_jobs": [
+      "Business Systems Analyst",
+      "ERP Support Specialist",
+      "IT Consultant",
+      "Information Systems Officer"
+    ]
+  },
+  {
+    "id": 27,
+    "course_name": "Internet Applications",
+    "department": "BIS",
+    "description": "Covers building and using web applications: HTML, CSS, client-server concepts, web services and basic web security.",
+    "keywords": [
+      "web",
+      "html",
+      "css",
+      "client",
+      "server",
+      "services"
+    ],
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript basics",
+      "web services",
+      "client-server concepts"
+    ],
+    "job_description": "Builds and maintains websites and web applications that a business uses with customers and staff.",
+    "suitable_jobs": [
+      "Web Developer",
+      "Front-End Developer Trainee",
+      "Web Content Administrator",
+      "E-commerce Specialist"
+    ]
+  },
+  {
+    "id": 28,
+    "course_name": "Business Programming Languages",
+    "department": "BIS",
+    "description": "Teaches programming languages used in business applications, with object-oriented concepts and database connectivity.",
+    "keywords": [
+      "programming",
+      "object",
+      "oriented",
+      "connectivity",
+      "teaches",
+      "languages"
+    ],
+    "skills": [
+      "Object-oriented programming",
+      "Java or C#",
+      "SQL connectivity",
+      "application development"
+    ],
+    "job_description": "Develops and maintains business software such as billing, inventory and reporting systems.",
+    "suitable_jobs": [
+      "Software Developer",
+      "Application Developer",
+      "Business Software Programmer",
+      "Junior Backend Developer"
+    ]
+  },
+  {
+    "id": 29,
+    "course_name": "Production Management in Electronic Operating Environment",
+    "department": "BIS",
+    "description": "Covers production and operations management using electronic systems: planning, scheduling, inventory, quality and supply chain software.",
+    "keywords": [
+      "operations",
+      "planning",
+      "inventory",
+      "quality",
+      "supply",
+      "chain",
+      "production",
+      "electronic",
+      "scheduling"
+    ],
+    "skills": [
+      "Operations planning",
+      "inventory control",
+      "supply chain systems",
+      "quality management",
+      "ERP modules"
+    ],
+    "job_description": "Plans and monitors production and supply activities using electronic systems to cut cost and delay.",
+    "suitable_jobs": [
+      "Operations Analyst",
+      "Supply Chain Coordinator",
+      "Production Planner",
+      "Logistics Analyst"
+    ]
+  },
+  {
+    "id": 30,
+    "course_name": "Intermediate Accounting",
+    "department": "BIS",
+    "description": "Covers detailed financial reporting: assets, liabilities, equity, revenue recognition and preparation of financial statements under accounting standards.",
+    "keywords": [
+      "financial",
+      "reporting",
+      "detailed",
+      "assets",
+      "liabilities",
+      "equity",
+      "revenue",
+      "recognition",
+      "preparation",
+      "statements"
+    ],
+    "skills": [
+      "Financial reporting",
+      "IFRS basics",
+      "asset and liability valuation",
+      "reconciliation",
+      "Excel"
+    ],
+    "job_description": "Prepares and reviews financial records and reports so they follow accounting standards.",
+    "suitable_jobs": [
+      "Junior Accountant",
+      "Financial Reporting Assistant",
+      "Accounts Analyst",
+      "Auditor Trainee"
+    ]
+  },
+  {
+    "id": 31,
+    "course_name": "Human Resource Management",
+    "department": "BIS",
+    "description": "Covers recruitment, selection, training, performance appraisal, compensation and employee relations, including HR information systems.",
+    "keywords": [
+      "recruitment",
+      "performance",
+      "selection",
+      "training",
+      "appraisal",
+      "compensation",
+      "employee",
+      "relations"
+    ],
+    "skills": [
+      "Recruitment",
+      "performance management",
+      "HR information systems",
+      "communication",
+      "labor regulations"
+    ],
+    "job_description": "Hires, trains and supports employees, and keeps HR records and systems accurate.",
+    "suitable_jobs": [
+      "HR Assistant",
+      "Recruitment Coordinator",
+      "HR Information Systems Specialist",
+      "Talent Acquisition Trainee"
+    ]
+  },
+  {
+    "id": 32,
+    "course_name": "Principles of Cost Accounting",
+    "department": "BIS",
+    "description": "Introduces cost concepts, cost allocation, job and process costing, budgeting and variance analysis.",
+    "keywords": [
+      "cost",
+      "analysis",
+      "budgeting",
+      "variance",
+      "introduces",
+      "allocation",
+      "job",
+      "costing"
+    ],
+    "skills": [
+      "Cost analysis",
+      "budgeting",
+      "variance analysis",
+      "Excel",
+      "pricing support"
+    ],
+    "job_description": "Calculates and tracks the cost of products and services and helps management control spending.",
+    "suitable_jobs": [
+      "Cost Accountant",
+      "Budget Analyst",
+      "Financial Analyst Trainee",
+      "Management Accounting Assistant"
+    ]
+  },
+  {
+    "id": 33,
+    "course_name": "Databases",
+    "department": "BIS",
+    "description": "Teaches relational database fundamentals: data modeling, ER diagrams, normalization and SQL queries.",
+    "keywords": [
+      "relational",
+      "modeling",
+      "normalization",
+      "sql",
+      "teaches",
+      "database",
+      "fundamentals",
+      "diagrams",
+      "queries"
+    ],
+    "skills": [
+      "SQL",
+      "ER modeling",
+      "normalization",
+      "relational databases",
+      "data querying"
+    ],
+    "job_description": "Designs databases and writes queries that store, retrieve and report business data.",
+    "suitable_jobs": [
+      "Database Developer",
+      "SQL Developer",
+      "Data Analyst",
+      "Junior Database Administrator"
+    ]
+  },
+  {
+    "id": 34,
+    "course_name": "Financial Management",
+    "department": "BIS",
+    "description": "Covers corporate finance: time value of money, capital budgeting, financial ratios, risk and return, and financing decisions.",
+    "keywords": [
+      "capital",
+      "budgeting",
+      "financial",
+      "analysis",
+      "corporate",
+      "finance",
+      "time",
+      "value",
+      "money",
+      "ratios"
+    ],
+    "skills": [
+      "Financial analysis",
+      "capital budgeting",
+      "ratio analysis",
+      "valuation",
+      "Excel modeling"
+    ],
+    "job_description": "Analyses financial data and advises on investment, funding and cash decisions.",
+    "suitable_jobs": [
+      "Financial Analyst",
+      "Treasury Assistant",
+      "Investment Analyst Trainee",
+      "Corporate Finance Associate"
+    ]
+  },
+  {
+    "id": 35,
+    "course_name": "Business Data Security",
+    "department": "BIS",
+    "description": "Covers protecting business information: threats, access control, encryption, risk assessment, security policies and regulatory compliance.",
+    "keywords": [
+      "access",
+      "control",
+      "encryption",
+      "risk",
+      "assessment",
+      "security",
+      "compliance",
+      "protecting"
+    ],
+    "skills": [
+      "Information security basics",
+      "risk assessment",
+      "access control",
+      "encryption",
+      "compliance"
+    ],
+    "job_description": "Protects company data and systems by assessing risks, setting controls and monitoring for incidents.",
+    "suitable_jobs": [
+      "Information Security Analyst",
+      "Cybersecurity Analyst Trainee",
+      "IT Risk Officer",
+      "Security Compliance Officer"
+    ]
+  },
+  {
+    "id": 36,
+    "course_name": "Advanced Databases",
+    "department": "BIS",
+    "description": "Goes deeper into database systems: query optimization, transactions, indexing, stored procedures, distributed and NoSQL databases.",
+    "keywords": [
+      "query",
+      "optimization",
+      "transactions",
+      "stored",
+      "procedures",
+      "nosql",
+      "goes",
+      "deeper",
+      "database"
+    ],
+    "skills": [
+      "Advanced SQL",
+      "query optimization",
+      "stored procedures",
+      "transactions",
+      "NoSQL basics"
+    ],
+    "job_description": "Tunes and manages databases for performance, reliability and growth.",
+    "suitable_jobs": [
+      "Database Administrator",
+      "Database Developer",
+      "Data Engineer Trainee",
+      "Backend Developer"
+    ]
+  },
+  {
+    "id": 37,
+    "course_name": "Information Storage and Retrieval Systems",
+    "department": "BIS",
+    "description": "Studies how information is organized, indexed, stored and searched, including search engines, metadata and document management.",
+    "keywords": [
+      "search",
+      "metadata",
+      "document",
+      "organized",
+      "indexed",
+      "stored",
+      "searched"
+    ],
+    "skills": [
+      "Indexing",
+      "search techniques",
+      "metadata",
+      "document management",
+      "information organization"
+    ],
+    "job_description": "Builds and manages systems that let people store and find documents and data quickly.",
+    "suitable_jobs": [
+      "Information Management Specialist",
+      "Document Management Officer",
+      "Search Analyst",
+      "Knowledge Management Assistant"
+    ]
+  },
+  {
+    "id": 38,
+    "course_name": "Business Data Analysis",
+    "department": "BIS",
+    "description": "Teaches how to analyze business data to support decisions: statistics, data cleaning, visualization and dashboards.",
+    "keywords": [
+      "statistics",
+      "visualization",
+      "teaches",
+      "analyze",
+      "support",
+      "decisions",
+      "cleaning"
+    ],
+    "skills": [
+      "Excel",
+      "SQL",
+      "Power BI or Tableau",
+      "statistics",
+      "data visualization",
+      "reporting"
+    ],
+    "job_description": "Cleans and analyses data, builds dashboards and reports, and gives managers insights to act on.",
+    "suitable_jobs": [
+      "Data Analyst",
+      "BI Analyst",
+      "Business Analyst",
+      "Reporting Analyst"
+    ]
+  },
+  {
+    "id": 39,
+    "course_name": "Data Warehouses",
+    "department": "BIS",
+    "description": "Covers data warehouse design and ETL: dimensional modeling, star schemas, OLAP and loading data from many sources for reporting.",
+    "keywords": [
+      "etl",
+      "dimensional",
+      "modeling",
+      "star",
+      "olap",
+      "warehouse",
+      "schemas",
+      "loading"
+    ],
+    "skills": [
+      "Dimensional modeling",
+      "ETL",
+      "star schema",
+      "OLAP",
+      "SQL"
+    ],
+    "job_description": "Designs and loads central data stores that feed business reports and analysis.",
+    "suitable_jobs": [
+      "Data Warehouse Developer",
+      "ETL Developer",
+      "BI Developer",
+      "Data Engineer Trainee"
+    ]
+  },
+  {
+    "id": 40,
+    "course_name": "Artificial Intelligence Applications",
+    "department": "BIS",
+    "description": "Introduces AI and machine learning and how they are applied in business: prediction, classification, NLP, chatbots and recommendation.",
+    "keywords": [
+      "machine",
+      "nlp",
+      "introduces",
+      "applied",
+      "prediction"
+    ],
+    "skills": [
+      "Machine learning basics",
+      "Python",
+      "data preparation",
+      "model evaluation",
+      "NLP basics"
+    ],
+    "job_description": "Applies AI and machine learning tools to business problems such as forecasting, automation and customer service.",
+    "suitable_jobs": [
+      "AI/ML Trainee",
+      "Data Scientist Trainee",
+      "AI Application Developer",
+      "Chatbot Developer"
+    ]
+  },
+  {
+    "id": 41,
+    "course_name": "Software Project Management",
+    "department": "BIS",
+    "description": "Covers planning and running software projects: scope, scheduling, cost, risk, quality, Agile and Scrum, and team coordination.",
+    "keywords": [
+      "planning",
+      "risk",
+      "agile",
+      "scrum",
+      "running",
+      "software",
+      "projects",
+      "scope",
+      "scheduling",
+      "cost"
+    ],
+    "skills": [
+      "Agile and Scrum",
+      "project planning",
+      "risk management",
+      "Jira",
+      "stakeholder communication"
+    ],
+    "job_description": "Plans software projects, coordinates the team and keeps delivery on time and within budget.",
+    "suitable_jobs": [
+      "Project Coordinator",
+      "Scrum Master",
+      "Junior Project Manager",
+      "IT Project Analyst"
+    ]
+  },
+  {
+    "id": 42,
+    "course_name": "Banking Information Systems",
+    "department": "BIS",
+    "description": "Covers information systems used in banks: core banking, payments, ATMs, online banking, risk and fraud systems, and regulations.",
+    "keywords": [
+      "banking",
+      "core",
+      "regulations",
+      "banks",
+      "payments",
+      "atms",
+      "online"
+    ],
+    "skills": [
+      "Core banking concepts",
+      "payment systems",
+      "banking regulations",
+      "data security",
+      "process analysis"
+    ],
+    "job_description": "Supports and improves the systems banks use for accounts, payments and reporting.",
+    "suitable_jobs": [
+      "Banking Systems Analyst",
+      "Banking IT Officer",
+      "Core Banking Support Specialist",
+      "Digital Banking Analyst"
+    ]
+  }
+]
