@@ -50,15 +50,22 @@ def create_app(test_config=None):
             if state["ready"]:
                 return
             db.init_db(app)
+            state["ready"] = True
+            state["error"] = None
+
+    def post_boot():
+        """Feed refresh and the old-session purge: slow, and nothing waits on them."""
+        try:
             with app.app_context():
                 feed.maybe_refresh(app, db.get_db())
                 security.purge_old()
-            state["ready"] = True
-            state["error"] = None
+        except Exception:
+            app.logger.exception("post-boot tasks failed")
 
     def bootstrap_safe():
         try:
             bootstrap()
+            threading.Thread(target=post_boot, name="post-boot", daemon=True).start()
         except Exception as exc:  # keep the process up and make the failure visible
             state["error"] = str(exc)[:300]
             app.logger.exception("database bootstrap failed")
@@ -75,7 +82,13 @@ def create_app(test_config=None):
             return None
         if request.path == "/health" or not request.path.startswith("/api"):
             return None
-        bootstrap_safe()
+        # never queue a request behind the bootstrap: wait a moment, then say so
+        if boot_lock.acquire(timeout=3):
+            try:
+                if not state["ready"]:
+                    bootstrap_safe()
+            finally:
+                boot_lock.release()
         if state["ready"]:
             return None
         return jsonify({"error": "قاعدة البيانات لسه بتجهز، جرّب تاني بعد لحظات."}), 503
