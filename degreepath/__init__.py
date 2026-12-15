@@ -82,8 +82,9 @@ def create_app(test_config=None):
     if test_config:
         # tests create the app and use the database straight away: run it inline
         bootstrap_safe()
-    else:
-        threading.Thread(target=bootstrap_safe, name="db-bootstrap", daemon=True).start()
+    # In production nothing runs here: gunicorn forks its workers after importing
+    # the app, so a thread started now would die in the fork and leave the copied
+    # lock permanently held. The first API request does the setup instead.
 
     @app.before_request
     def _ensure_db_ready():
@@ -92,7 +93,7 @@ def create_app(test_config=None):
         if request.path == "/health" or not request.path.startswith("/api"):
             return None
         # never queue a request behind the bootstrap: wait a moment, then say so
-        if boot_lock.acquire(timeout=3):
+        if boot_lock.acquire(timeout=15):
             try:
                 if not state["ready"]:
                     try:
