@@ -6,7 +6,7 @@ services:
     region: frankfurt
     branch: main
     buildCommand: curl -fsSL -o degreepath/model.joblib https://raw.githubusercontent.com/phishscope-ops/degreepath-ai/main/degreepath/model.joblib ; pip install -r requirements.txt
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
     envVars:
       - key: KEEPALIVE_SELF_PING
         value: "0"
