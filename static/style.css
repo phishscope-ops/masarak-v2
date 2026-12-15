@@ -393,9 +393,19 @@ main{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,4vw,40px) 90px}
 [data-theme="light"] .badge-imp{background:rgba(109,40,217,.10);color:#5B21B6}
 [data-theme="light"] .badge-have{background:rgba(4,120,87,.10);color:#047857}
 [data-theme="light"] .skeleton{background:linear-gradient(90deg,rgba(15,23,42,.05),rgba(15,23,42,.10),rgba(15,23,42,.05))}
-.theme-toggle{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);display:grid;place-items:center;transition:.2s}
-.theme-toggle:hover{background:var(--panel-2)}
-.theme-toggle svg{width:18px;height:18px;fill:var(--muted)}
+.theme-toggle{
+  display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 12px;
+  border-radius:999px;border:1px solid var(--line-2);background:var(--panel);
+  color:var(--ink);font-size:13px;font-weight:700;transition:.2s;white-space:nowrap;
+}
+.theme-toggle:hover{background:var(--panel-2);border-color:var(--cyan)}
+.theme-toggle svg{width:17px;height:17px;fill:var(--cyan);flex-shrink:0}
+.theme-label{line-height:1}
+[data-theme="light"] .theme-toggle svg{fill:#B45309}
+@media (max-width:720px){
+  .theme-toggle{height:38px;padding:0 11px}
+  .theme-label{display:none}
+}
 .credits{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted-2);border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
 .credits b{color:var(--muted);font-weight:700}
 .credits-grid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;margin:6px 0 4px;padding:0}
