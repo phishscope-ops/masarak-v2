@@ -17,6 +17,7 @@ def client(tmp_path):
             "TESTING": True,
             "FEED_AUTO": False,
             "ADMIN_PASSWORD": "owner-secret",
+            "ADMIN_PATH": "/owner-test-9f2c1d",
         }
     )
     return app.test_client()
@@ -83,8 +84,10 @@ def test_admin_login_and_overview(client):
     assert res.status_code == 401
 
 
-def test_admin_page_served(client):
-    res = client.get("/admin")
+def test_admin_page_served_only_on_secret_path(client):
+    assert client.get("/admin").status_code == 404
+    assert client.get("/admin.html").status_code == 404
+    res = client.get("/owner-test-9f2c1d")
     assert res.status_code == 200
     assert "admin.js" in res.get_data(as_text=True)
 
