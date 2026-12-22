@@ -4,7 +4,7 @@ Throttling is stored in the database (login_attempts), so it holds across
 gunicorn workers and restarts. Failed attempts are counted per email and per
 client IP in a sliding window.
 """
-from flask import request
+from flask import current_app, request
 
 from .db import get_db
 
@@ -116,8 +116,29 @@ def add_headers(resp):
     h.setdefault("Referrer-Policy", "no-referrer")
     h.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-    # safe subset only: no script/style restrictions (the UI uses inline handlers)
-    h.setdefault("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'")
+    # Full policy. Scripts come only from this origin (every handler lives in
+    # app.js / admin.js; the HTML has no inline <script> and no on* attributes).
+    # Inline styles stay allowed because the UI writes style attributes, and
+    # Google Fonts supplies the Cairo / Space Grotesk faces.
+    h.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "script-src 'self'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "media-src 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "object-src 'none'",
+    )
+    admin_path = current_app.config.get("ADMIN_PATH") or ""
+    if admin_path and request.path == admin_path:
+        # the owner page is secret and must never be cached or indexed
+        h["Cache-Control"] = "no-store"
+        h.setdefault("X-Robots-Tag", "noindex, nofollow")
     if request.path.startswith("/api/") or request.path == "/admin":
         h["Cache-Control"] = "no-store"
     elif request.path.endswith((".js", ".css")) and request.args.get("v"):

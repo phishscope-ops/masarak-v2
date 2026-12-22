@@ -2,7 +2,7 @@
 import os
 import threading
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 
 
 def create_app(test_config=None):
@@ -21,6 +21,8 @@ def create_app(test_config=None):
 
     app.json.ensure_ascii = False
     app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
+    # never run the debugger/reloader in a deployed process, whatever the env says
+    app.config["DEBUG"] = False
 
     # Render terminates TLS at a proxy: trust exactly one hop for the client IP.
     if os.environ.get("RENDER") or os.environ.get("TRUST_PROXY") == "1":
@@ -124,9 +126,27 @@ def create_app(test_config=None):
     def index():
         return send_from_directory(app.static_folder, "index.html")
 
-    @app.get("/admin")
-    def admin_page():
-        return send_from_directory(app.static_folder, "admin.html")
+    # The owner dashboard is served only from a secret path read from the
+    # environment (ADMIN_PATH). Without that variable the page does not exist
+    # at all, and the guessable names (/admin, /admin.html) stay 404, so a
+    # stranger cannot even find the login form. The data behind it still needs
+    # the admin password: every /api/admin route checks the bearer token.
+    admin_path = (os.environ.get("ADMIN_PATH") or app.config.get("ADMIN_PATH") or "").strip()
+    if admin_path and not admin_path.startswith("/"):
+        admin_path = "/" + admin_path
+    app.config["ADMIN_PATH"] = admin_path
+    if admin_path:
+
+        def admin_page():
+            return send_from_directory(app.static_folder, "admin.html")
+
+        app.add_url_rule(admin_path, "admin_page", admin_page)
+
+    @app.before_request
+    def _hide_admin_shell():
+        if request.path in ("/admin", "/admin.html"):
+            abort(404)
+        return None
 
     @app.get("/health")
     def health():

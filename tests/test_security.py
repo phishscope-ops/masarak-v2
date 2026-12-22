@@ -61,3 +61,48 @@ def test_security_headers(client):
     assert r.headers.get("X-Content-Type-Options") == "nosniff"
     assert r.headers.get("X-Frame-Options")
     assert "frame-ancestors" in r.headers.get("Content-Security-Policy", "")
+
+
+def test_admin_page_is_not_guessable(tmp_path):
+    app = create_app({"DATABASE": str(tmp_path / "a.sqlite3"), "TESTING": True,
+                      "FEED_AUTO": False, "ADMIN_PASSWORD": "pw",
+                      "ADMIN_PATH": "/owner-test-9f2c1d"})
+    c = app.test_client()
+    assert c.get("/admin").status_code == 404
+    assert c.get("/admin.html").status_code == 404
+    assert c.get("/owner-test-9f2c1d").status_code == 200
+    assert c.get("/api/admin/overview").status_code in (401, 403)
+    assert c.post("/api/admin/login", json={"password": "wrong"}).status_code == 401
+
+
+def test_admin_page_off_without_path(client):
+    assert client.get("/admin").status_code == 404
+    assert client.get("/admin.html").status_code == 404
+    assert client.get("/admin.js").status_code in (200, 404)
+
+
+def test_csp_is_complete(client):
+    csp = client.get("/").headers.get("Content-Security-Policy", "")
+    for part in ("default-src 'self'", "script-src 'self'", "frame-ancestors 'none'",
+                 "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+                 "style-src 'self'"):
+        assert part in csp, part
+
+
+def test_cross_user_matrix(client):
+    a, b = hdr(client, "mx1@example.com"), hdr(client, "mx2@example.com")
+    cid = client.post("/api/courses", headers=a,
+                      json={"title": "Networks", "description": "tcp/ip routing"}).get_json()["id"]
+    assert client.put("/api/profile", headers=a,
+                      json={"university": "PSU", "major": "IS"}).status_code == 200
+    # B cannot delete or see A's course
+    assert client.delete(f"/api/courses/{cid}", headers=b).status_code in (403, 404)
+    assert all(c["id"] != cid for c in client.get("/api/courses", headers=b).get_json()["courses"])
+    # profile is always the caller's own row, even with another id in the URL
+    for q in ("?user_id=1", "?id=1"):
+        got = client.get("/api/profile" + q, headers=b).get_json()["profile"]
+        assert got.get("university", "") == "" and got.get("major", "") == ""
+    # B's personal views never borrow A's skills
+    assert client.get("/api/skills", headers=b).get_json()["skills"] == []
+    # admin API stays closed
+    assert client.get("/api/admin/overview", headers=b).status_code in (401, 403)
