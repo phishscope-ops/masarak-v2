@@ -712,6 +712,29 @@ def feed_job_detail(job_id):
     return jsonify({"job": row})
 
 
+@bp.get("/feed/history")
+def feed_history():
+    """Short record of recent feed runs: what each source added, what the 60-day
+    purge removed, and which sources failed or were throttled."""
+    db = get_db()
+    out = []
+    for row in db.execute(
+            "SELECT id, started_at, finished_at, report FROM feed_runs "
+            "WHERE finished_at IS NOT NULL ORDER BY id DESC LIMIT 10").fetchall():
+        try:
+            rep = json.loads(row["report"] or "{}")
+        except Exception:
+            rep = {}
+        srcs = rep.get("sources") or {}
+        added = {k: v.get("stored", 0) for k, v in srcs.items() if v.get("ok")}
+        failed = {k: (v.get("error") or "")[:120] for k, v in srcs.items() if not v.get("ok")}
+        out.append({"finished_at": row["finished_at"], "added_by_source": added,
+                    "removed_too_old": rep.get("removed_too_old", 0),
+                    "failed_or_throttled": failed,
+                    "total_jobs": rep.get("total_jobs"), "egypt_jobs": rep.get("egypt_jobs")})
+    return jsonify({"runs": out})
+
+
 @bp.post("/feed/refresh")
 @login_required
 def feed_refresh():
