@@ -32,10 +32,10 @@ TIMEOUT = 40
 def _log(msg):
     print("[feed] " + msg, file=sys.stderr, flush=True)
 STALE_HOURS = 24
-JOB_CAPS = {"workable": 2400, "amazon": 300, "arbeitnow": 30, "jobicy": 20,
+JOB_CAPS = {"workable": 2400, "smartrecruiters": 900, "amazon": 300, "arbeitnow": 30, "jobicy": 20,
             "himalayas": 15, "remoteok": 10, "remotive": 5}          # Workable alone lists ~2,260 open Egypt jobs
 PER_COMPANY_CAP = 8
-PER_COMPANY_CAP_BY_SOURCE = {"amazon": 40, "workable": 40}   # Egypt sources: one employer can have many real openings
+PER_COMPANY_CAP_BY_SOURCE = {"amazon": 40, "workable": 40, "smartrecruiters": 250}   # Egypt sources: one employer can have many real openings
 EXTRA_COURSES = 300          # non-tech courses (no skill match) added on top
 MAX_AGE_DAYS = 60            # windowed sources: keep until closed, or this old
 MAX_DESC = 1800
@@ -58,6 +58,9 @@ SOURCE_INFO = {
                   "note": "رابط التقديم يفتح Himalayas"},
     "amazon": {"name": "Amazon (مصر)", "kind": "job", "site": "https://www.amazon.jobs/en/search?country=EGY",
                "note": "وظائف أمازون داخل مصر، التقديم من صفحة أمازون"},
+    "smartrecruiters": {"name": "SmartRecruiters (مصر)", "kind": "job",
+                        "site": "https://jobs.smartrecruiters.com/",
+                        "note": "وظائف شركات عالمية داخل مصر (فنادق، خدمة عملاء، هندسة، مبيعات)، التقديم من صفحة الشركة"},
     "mslearn": {"name": "Microsoft Learn", "kind": "course", "site": "https://learn.microsoft.com/training/",
                 "note": "مجاني بالكامل", "pricing": "free"},
     "curated": {"name": "مصادر مجانية مختارة", "kind": "course", "site": "https://www.freecodecamp.org/",
@@ -258,8 +261,90 @@ def fetch_amazon(pages=4, size=100):
     return out
 
 
+
+SMARTRECRUITERS_COMPANIES = (
+    "AccorHotel", "AccorCorpo", "Sutherland", "DeliveryHero", "LEONI1", "Lesaffre",
+    "AlpadiaLanguageSchoolsSA", "Pentavalue", "EgisGroup", "ValU1", "SGS",
+    "ArchirodonGroup", "PurpleDigitalMarketing1", "Veolia", "IGNITECHANGECONSULTANCY-FZCO",
+    "Sarmady", "SikaAG", "Brimore", "SanaCommerce", "DohlerGmbH", "Jisr", "AnasTechnologies",
+    "Believe", "TurnerTownsend", "InformaGroupPlc", "RP1", "Sobi", "NielsenIQ", "Expeditors",
+    "QIMA", "Lyra", "BoschGroup", "RedBull", "Faydety", "PushBotsInc", "MavericksSchool",
+    "FutureGroup1", "O7Therapy", "YassirGmbh", "SmithsGroup2", "EnviriCorporation",
+)
+
+
+def fetch_smartrecruiters(pace=0.1, detail_budget=200, known=None):
+    """Every open SmartRecruiters posting whose location is Egypt, for the companies in
+    SMARTRECRUITERS_COMPANIES (public posting API, no key). The country filter is applied by
+    SmartRecruiters itself and checked again here. Descriptions come from the posting detail:
+    only new postings are fetched, within a per-run budget, so a refresh stays bounded."""
+    known = known or set()
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).strftime("%Y-%m-%d")
+    out, failed = [], []
+    for cid in SMARTRECRUITERS_COMPANIES:
+        off, total = 0, None
+        while True:
+            try:
+                d = _get("https://api.smartrecruiters.com/v1/companies/%s/postings" % cid,
+                         params={"country": "eg", "limit": 100, "offset": off})
+            except Exception:
+                failed.append(cid)
+                break
+            total = d.get("totalFound") or 0
+            page = d.get("content") or []
+            for p in page:
+                loc = p.get("location") or {}
+                if (loc.get("country") or "").lower() != "eg":
+                    continue
+                place = ", ".join(x.strip() for x in (loc.get("fullLocation") or "").split(",") if x.strip())
+                if not place:
+                    place = ", ".join(x for x in (loc.get("city"), "Egypt") if x)
+                posted = _iso(p.get("releasedDate"))
+                if posted and posted < cutoff:
+                    continue
+                tags = " ".join(x for x in ((p.get("department") or {}).get("label"),
+                                            (p.get("function") or {}).get("label"),
+                                            (p.get("typeOfEmployment") or {}).get("label")) if x)
+                out.append(dict(
+                    ext_id=str(p["id"]), title=clean(p.get("name"), 200),
+                    company=(p.get("company") or {}).get("name") or cid,
+                    location=place, remote=1 if loc.get("remote") else 0,
+                    url="https://jobs.smartrecruiters.com/%s/%s" % (cid, p["id"]),
+                    description="", posted_at=posted,
+                    tags=tags, country="EG",
+                ))
+            off += len(page)
+            if not page or off >= total:
+                break
+            time.sleep(pace)
+        time.sleep(pace)
+    out.sort(key=lambda it: it["posted_at"] or "", reverse=True)
+    budget = detail_budget
+    for it in out:
+        if budget <= 0:
+            break
+        if it["ext_id"] in known:
+            continue
+        budget -= 1
+        cid = it["url"].split("/")[3]
+        try:
+            det = _get("https://api.smartrecruiters.com/v1/companies/%s/postings/%s"
+                       % (cid, it["ext_id"]))
+            secs = (det.get("jobAd") or {}).get("sections") or {}
+            parts = [clean((secs.get(k) or {}).get("text"), 900)
+                     for k in ("jobDescription", "qualifications")]
+            it["description"] = " ".join(p for p in parts if p)[:MAX_DESC]
+        except Exception:
+            pass
+        time.sleep(0.05)
+    if failed:
+        _log("smartrecruiters: %d companies failed (%s)" % (len(failed), ",".join(failed[:5])))
+    return out
+
+
 JOB_FETCHERS = {
-    "workable": fetch_workable, "amazon": fetch_amazon, "arbeitnow": fetch_arbeitnow,
+    "workable": fetch_workable, "amazon": fetch_amazon,
+    "smartrecruiters": fetch_smartrecruiters, "arbeitnow": fetch_arbeitnow,
     "jobicy": fetch_jobicy, "himalayas": fetch_himalayas, "remoteok": fetch_remoteok,
     "remotive": fetch_remotive,
 }
@@ -500,7 +585,13 @@ def refresh(db_path, run_id=None):
     for src, fn in JOB_FETCHERS.items():
         _log("jobs source " + src)
         try:
-            items = fn()
+            if src == "smartrecruiters":
+                have_ids = {r["ext_id"] for r in db.execute(
+                    "SELECT ext_id FROM live_jobs WHERE source=? AND COALESCE(description, '') <> ''",
+                    (src,))}
+                items = fn(known=have_ids)
+            else:
+                items = fn()
             if not items:
                 raise RuntimeError("source returned no jobs, keeping stored ones")
             kept = _pick_jobs(db, src, items, alias_index)
@@ -518,7 +609,8 @@ def refresh(db_path, run_id=None):
                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
                        ON CONFLICT(source, ext_id) DO UPDATE SET title=excluded.title,
                        company=excluded.company, location=excluded.location, url=excluded.url,
-                       description=excluded.description, posted_at=excluded.posted_at,
+                       description=COALESCE(NULLIF(excluded.description, ''), live_jobs.description),
+                       posted_at=excluded.posted_at,
                        fetched_at=excluded.fetched_at, field=excluded.field,
                        country=excluded.country""",
                     (src, it["ext_id"], it["title"][:200], it["company"][:120], it["location"][:120],
