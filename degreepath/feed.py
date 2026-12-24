@@ -851,12 +851,32 @@ def ensure_extras(app, db):
     return True
 
 
+def _missing_source(db):
+    """A configured job source with no stored rows at all (e.g. a source just added to the
+    code): worth filling now rather than after the daily window."""
+    try:
+        have = {r["source"] for r in db.execute("SELECT DISTINCT source FROM live_jobs")}
+    except Exception:
+        return False
+    return any(src not in have for src in JOB_FETCHERS)
+
+
 def maybe_refresh(app, db):
-    """Called on feed requests and at start-up: refresh when the data is >24h old."""
+    """Called on feed requests and at start-up: refresh when the data is >24h old, or when a
+    configured job source has no rows yet and the last run is more than 30 minutes old."""
     if app.config.get("FEED_AUTO", True):
         ensure_extras(app, db)
         if is_stale(db):
             return refresh_in_background(app)
+        if _missing_source(db):
+            last = last_run(db)
+            try:
+                t = datetime.strptime(last["finished_at"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                if (datetime.now(timezone.utc) - t).total_seconds() > 1800:
+                    _log("new job source with no rows: refreshing now")
+                    return refresh_in_background(app)
+            except Exception:
+                pass
     return False
 
 
