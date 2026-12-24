@@ -32,9 +32,9 @@ TIMEOUT = 40
 def _log(msg):
     print("[feed] " + msg, file=sys.stderr, flush=True)
 STALE_HOURS = 24
-JOB_CAPS = {"workable": 220, "arbeitnow": 30, "jobicy": 20, "himalayas": 15,
-            "remoteok": 10, "remotive": 5}          # ~300 open jobs, ~3/4 in Egypt
-PER_COMPANY_CAP = 5
+JOB_CAPS = {"workable": 2400, "amazon": 300, "arbeitnow": 30, "jobicy": 20,
+            "himalayas": 15, "remoteok": 10, "remotive": 5}          # Workable alone lists ~2,260 open Egypt jobs
+PER_COMPANY_CAP = 8
 EXTRA_COURSES = 300          # non-tech courses (no skill match) added on top
 MAX_AGE_DAYS = 60            # windowed sources: keep until closed, or this old
 MAX_DESC = 1800
@@ -55,6 +55,8 @@ SOURCE_INFO = {
                  "note": "وظائف داخل مصر، التقديم من صفحة الشركة على Workable"},
     "himalayas": {"name": "Himalayas", "kind": "job", "site": "https://himalayas.app",
                   "note": "رابط التقديم يفتح Himalayas"},
+    "amazon": {"name": "Amazon (مصر)", "kind": "job", "site": "https://www.amazon.jobs/en/search?country=EGY",
+               "note": "وظائف أمازون داخل مصر، التقديم من صفحة أمازون"},
     "mslearn": {"name": "Microsoft Learn", "kind": "course", "site": "https://learn.microsoft.com/training/",
                 "note": "مجاني بالكامل", "pricing": "free"},
     "curated": {"name": "مصادر مجانية مختارة", "kind": "course", "site": "https://www.freecodecamp.org/",
@@ -175,15 +177,34 @@ def fetch_himalayas():
     return out
 
 
-def fetch_workable(max_pages=140):
+def _get_paced(url, params, tries=4):
+    """GET that respects Workable's throttle: on 429 wait and retry, then raise."""
+    wait = 5
+    for attempt in range(tries):
+        r = requests.get(url, params=params, headers=UA, timeout=TIMEOUT)
+        if r.status_code == 429:
+            if attempt == tries - 1:
+                r.raise_for_status()
+            time.sleep(wait)
+            wait = min(wait * 2, 40)
+            continue
+        r.raise_for_status()
+        return json.loads(r.content.decode("utf-8", errors="replace"))
+    raise RuntimeError("workable: throttled")
+
+
+def fetch_workable(max_pages=200, pace=1.2):
     """Every open Workable job located in Egypt (all fields). Full listing, so a job that
-    disappears from it has been closed."""
+    disappears from it has been closed. The API throttles bursts, so pages are paced and
+    a 429 is retried with backoff; if the listing cannot be completed the fetch raises
+    and the stored jobs are kept rather than deleted."""
     out, token = [], None
     for _ in range(max_pages):
         params = {"location": "Egypt", "limit": 20}
         if token:
             params["pageToken"] = token
-        d = _get("https://jobs.workable.com/api/v1/jobs", params=params)
+        d = _get_paced("https://jobs.workable.com/api/v1/jobs", params)
+        time.sleep(pace)
         for j in d.get("jobs", []):
             loc = j.get("location") or {}
             if (loc.get("countryName") or "") != "Egypt" or j.get("state") != "published":
@@ -205,11 +226,43 @@ def fetch_workable(max_pages=140):
     return out
 
 
+def fetch_amazon(pages=4, size=100):
+    """Amazon's public jobs search, filtered to Egypt. Small but real Egypt jobs
+    across operations, finance, HR, legal and tech."""
+    out = []
+    for page in range(pages):
+        d = _get("https://www.amazon.jobs/en/search.json",
+                 params={"loc_query": "Egypt", "result_limit": size,
+                         "offset": page * size, "country": "EGY"})
+        jobs = d.get("jobs", [])
+        for j in jobs:
+            posted = j.get("posted_date") or ""
+            try:
+                posted = datetime.strptime(posted, "%B %d, %Y").strftime("%Y-%m-%d")
+            except Exception:
+                posted = ""
+            out.append(dict(
+                ext_id=str(j.get("id_icims") or j.get("id")),
+                title=clean(j.get("title"), 200),
+                company=j.get("company_name") or "Amazon",
+                location=j.get("location") or "Egypt", remote=0,
+                url="https://www.amazon.jobs" + (j.get("job_path") or ""),
+                description=clean(j.get("description") or j.get("description_short")),
+                posted_at=posted, tags=" ".join(x for x in (j.get("job_category"), j.get("business_category")) if x),
+                country="EG",
+            ))
+        if len(jobs) < size:
+            break
+        time.sleep(1.0)
+    return out
+
+
 JOB_FETCHERS = {
-    "workable": fetch_workable, "arbeitnow": fetch_arbeitnow, "jobicy": fetch_jobicy,
-    "himalayas": fetch_himalayas, "remoteok": fetch_remoteok, "remotive": fetch_remotive,
+    "workable": fetch_workable, "amazon": fetch_amazon, "arbeitnow": fetch_arbeitnow,
+    "jobicy": fetch_jobicy, "himalayas": fetch_himalayas, "remoteok": fetch_remoteok,
+    "remotive": fetch_remotive,
 }
-FULL_LISTING = {"workable"}   # a missing job is closed; other sources only expose a window
+FULL_LISTING = {"workable", "amazon"}   # a missing job is closed; other sources only expose a window
 
 FIELDS = [
     ("tech", "تكنولوجيا وبرمجة", r"software|developer|programmer|devops|data (?:scien|engineer|analy)|machine learning|\bai\b|\bit\b|cyber|security eng|backend|front-?end|full.?stack|qa |tester|cloud|network|system admin|sap |erp|odoo|mobile|android|ios|web |database|python|java\b|\.net|react|technical support|tech"),
@@ -217,12 +270,13 @@ FIELDS = [
     ("finance", "محاسبة ومالية", r"account|financ|audit|tax|treasury|payroll|bank|invest|credit|budget|procurement|purchas"),
     ("hr", "موارد بشرية وإدارة", r"\bhr\b|human resources|recruit|talent|admin|office manager|secretary|receptionist|executive assistant|project manag|operations manag|\bpmo\b|manager"),
     ("eng", "هندسة وتصنيع", r"engineer|mechanical|electrical|civil|architect|maintenance|production|manufactur|quality|safety|hse|technician|site |construction|planning"),
-    ("health", "طب وصيدلة", r"doctor|physician|nurse|pharmac|medical|clinic|dental|dentist|health|patient|laborator|physio"),
+    ("health", "طب وصيدلة وتمريض", r"doctor|physician|nurse|nursing|midwif|pharmac|medical|clinic|dental|dentist|health|patient|laborator|physio|radiolog|surgeon|hospital|تمريض|ممرض|صيدل|طبيب"),
     ("edu", "تعليم وتدريب", r"teacher|tutor|instructor|school|education|trainer|lecturer|curriculum|academic|kindergarten|nursery|coach"),
     ("design", "تصميم وإبداع", r"design|graphic|ui/?ux|video|motion|animat|photograph|editor|creative|illustrat|art director"),
     ("service", "خدمة عملاء ودعم", r"customer|support|call center|service|agent|care|representative|hospitality|hotel|front desk"),
     ("ops", "لوجستيات وعمليات", r"logistic|supply chain|warehouse|driver|delivery|shipping|inventory|operations|store|retail|cashier|supervisor|coordinator"),
-    ("legal", "قانون واستشارات", r"legal|lawyer|law |counsel|compliance|consult|research"),
+    ("legal", "قانون واستشارات", r"legal|lawyer|law |counsel|compliance|consult|paralegal|contracts? manag|محام|قانون"),
+    ("science", "علوم وبحث", r"research|scientist|scien|chemist|biolog|physicist|microbiolog|geolog|biotech|laborator|lab tech|quality control|r&d|علوم|باحث|كيميائ"),
 ]
 FIELD_LABELS = {k: v for k, v, _ in FIELDS}
 FIELD_LABELS["other"] = "مجالات أخرى"
@@ -509,6 +563,22 @@ def refresh(db_path, run_id=None):
             db.rollback()
             report["sources"][src] = {"ok": False, "error": str(e)[:200]}
 
+    # Kazem's rule: a job older than MAX_AGE_DAYS leaves, whatever its source.
+    # Posted date first; for sources that give no date, the day we first saw it.
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).strftime("%Y-%m-%d")
+    try:
+        row = db.execute(
+            "SELECT COUNT(*) AS n FROM live_jobs WHERE "
+            "COALESCE(NULLIF(posted_at, ''), substr(fetched_at, 1, 10)) < ?", (cutoff,)).fetchone()
+        db.execute(
+            "DELETE FROM live_jobs WHERE "
+            "COALESCE(NULLIF(posted_at, ''), substr(fetched_at, 1, 10)) < ?", (cutoff,))
+        db.commit()
+        report["removed_too_old"] = row["n"] if row else 0
+        _log("removed %d jobs older than %d days" % (report["removed_too_old"], MAX_AGE_DAYS))
+    except Exception:
+        db.rollback()
+
     for src, fn in COURSE_FETCHERS.items():
         _log("courses source " + src)
         try:
@@ -523,6 +593,16 @@ def refresh(db_path, run_id=None):
             _log("courses %s FAILED %r" % (src, e))
             report["sources"][src] = {"ok": False, "error": str(e)[:200]}
 
+    try:
+        rows = db.execute("SELECT source, COUNT(*) AS n FROM live_jobs GROUP BY source").fetchall()
+        report["total_jobs"] = sum(r["n"] for r in rows)
+        report["by_source"] = {r["source"]: r["n"] for r in rows}
+        frows = db.execute("SELECT field, COUNT(*) AS n FROM live_jobs GROUP BY field").fetchall()
+        report["by_field"] = {r["field"]: r["n"] for r in frows}
+        eg = db.execute("SELECT COUNT(*) AS n FROM live_jobs WHERE country = 'EG'").fetchone()
+        report["egypt_jobs"] = eg["n"] if eg else 0
+    except Exception:
+        db.rollback()
     report["finished_at"] = _now()
     db.execute("UPDATE feed_runs SET finished_at=?, report=? WHERE id=?",
                (report["finished_at"], json.dumps(report, ensure_ascii=False), run_id))
