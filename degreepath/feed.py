@@ -35,6 +35,7 @@ STALE_HOURS = 24
 JOB_CAPS = {"workable": 2400, "amazon": 300, "arbeitnow": 30, "jobicy": 20,
             "himalayas": 15, "remoteok": 10, "remotive": 5}          # Workable alone lists ~2,260 open Egypt jobs
 PER_COMPANY_CAP = 8
+PER_COMPANY_CAP_BY_SOURCE = {"amazon": 40, "workable": 40}   # Egypt sources: one employer can have many real openings
 EXTRA_COURSES = 300          # non-tech courses (no skill match) added on top
 MAX_AGE_DAYS = 60            # windowed sources: keep until closed, or this old
 MAX_DESC = 1800
@@ -193,7 +194,7 @@ def _get_paced(url, params, tries=4):
     raise RuntimeError("workable: throttled")
 
 
-def fetch_workable(max_pages=200, pace=1.2):
+def fetch_workable(max_pages=25, pace=3.0):
     """Every open Workable job located in Egypt (all fields). Full listing, so a job that
     disappears from it has been closed. The API throttles bursts, so pages are paced and
     a 429 is retried with backoff; if the listing cannot be completed the fetch raises
@@ -262,7 +263,7 @@ JOB_FETCHERS = {
     "jobicy": fetch_jobicy, "himalayas": fetch_himalayas, "remoteok": fetch_remoteok,
     "remotive": fetch_remotive,
 }
-FULL_LISTING = {"workable", "amazon"}   # a missing job is closed; other sources only expose a window
+FULL_LISTING = {"amazon"}   # workable throttles, so its listing may be partial: never delete on absence   # a missing job is closed; other sources only expose a window
 
 FIELDS = [
     ("tech", "تكنولوجيا وبرمجة", r"software|developer|programmer|devops|data (?:scien|engineer|analy)|machine learning|\bai\b|\bit\b|cyber|security eng|backend|front-?end|full.?stack|qa |tester|cloud|network|system admin|sap |erp|odoo|mobile|android|ios|web |database|python|java\b|\.net|react|technical support|tech"),
@@ -408,6 +409,7 @@ def _pick_jobs(db, src, items, alias_index):
     always kept (a job leaves only when it closes). New ones fill the cap, spread across
     fields and companies."""
     cap = JOB_CAPS.get(src, 20)
+    company_cap = PER_COMPANY_CAP_BY_SOURCE.get(src, PER_COMPANY_CAP)
     have = {r["ext_id"] for r in db.execute("SELECT ext_id FROM live_jobs WHERE source=?", (src,))}
     by_id = {it["ext_id"]: it for it in items if it.get("url")}
     keep = [by_id[e] for e in have if e in by_id]
@@ -425,7 +427,7 @@ def _pick_jobs(db, src, items, alias_index):
         for f in order:
             while buckets[f]:
                 it = buckets[f].pop(0)
-                if per_company.get(it["company"], 0) >= PER_COMPANY_CAP:
+                if per_company.get(it["company"], 0) >= company_cap:
                     continue
                 per_company[it["company"]] = per_company.get(it["company"], 0) + 1
                 keep.append(it)
